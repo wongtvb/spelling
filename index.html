@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DSE 串字通 — iOS 27 Liquid Glass 2.0</title>
+  <style>
+    /* =========================================================================
+       1. iOS 27 SEMANTIC DESIGN TOKENS & DYNAMIC TYPE
+       ========================================================================= */
+    :root {
+      /* Semantic Surfaces (Opaque Content Layer) */
+      --system-bg: #FFFFFF;
+      --system-grouped-bg: #F2F2F7;
+      --secondary-system-grouped-bg: #FFFFFF;
+      --tertiary-system-grouped-bg: #F2F2F7;
+
+      /* Semantic Labels */
+      --label: #000000;
+      --secondary-label: rgba(60, 60, 67, 0.65);
+      --tertiary-label: rgba(60, 60, 67, 0.35);
+      --quaternary-label: rgba(60, 60, 67, 0.18);
+
+      /* Hairline Separators */
+      --separator: rgba(60, 60, 67, 0.24);
+      --opaque-separator: #C6C6C8;
+
+      /* System Accent & Semantic Tints */
+      --system-blue: #007AFF;
+      --system-blue-tint: rgba(0, 122, 255, 0.12);
+      --system-green: #34C759;
+      --system-green-tint: rgba(52, 199, 89, 0.14);
+      --system-red: #FF3B30;
+      --system-red-tint: rgba(255, 59, 48, 0.14);
+      --system-orange: #FF9500;
+      --system-orange-tint: rgba(255, 149, 0, 0.14);
+      --system-indigo: #5856D6;
+
+      /* Liquid Glass 2.0 Tokens (Floating Control Layer ONLY) */
+      --glass-bg: rgba(250, 250, 252, 0.72);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.78);
+      --glass-border-outer: rgba(0, 0, 0, 0.14);
+      --glass-specular-top: rgba(255, 255, 255, 0.85);
+      --glass-specular-bottom: rgba(255, 255, 255, 0.25);
+      --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+      --glass-blur: 28px;
+      --glass-saturate: 190%;
+
+      /* Concentric Radii System */
+      --radius-device: 44px;
+      --radius-grouped: 24px;
+      --radius-inner: 16px;
+      --radius-capsule: 9999px;
+
+      /* Apple Dynamic Type Scale */
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+      --type-large-title: 700 34px/1.18 var(--font-sans);
+      --type-title1: 700 28px/1.2 var(--font-sans);
+      --type-title2: 700 22px/1.25 var(--font-sans);
+      --type-title3: 600 20px/1.25 var(--font-sans);
+      --type-headline: 600 17px/1.3 var(--font-sans);
+      --type-body: 400 17px/1.42 var(--font-sans);
+      --type-callout: 400 16px/1.35 var(--font-sans);
+      --type-subheadline: 400 15px/1.32 var(--font-sans);
+      --type-footnote: 400 13px/1.3 var(--font-sans);
+      --type-caption1: 500 12px/1.25 var(--font-sans);
+      --type-caption2: 500 11px/1.2 var(--font-sans);
+
+      /* Motion Springs */
+      --spring-interactive: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      --spring-sheet: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark Mode Semantic Overrides */
+    html.dark {
+      --system-bg: #000000;
+      --system-grouped-bg: #000000;
+      --secondary-system-grouped-bg: #1C1C1E;
+      --tertiary-system-grouped-bg: #2C2C2E;
+
+      --label: #FFFFFF;
+      --secondary-label: rgba(235, 235, 245, 0.65);
+      --tertiary-label: rgba(235, 235, 245, 0.35);
+      --quaternary-label: rgba(235, 235, 245, 0.18);
+
+      --separator: rgba(84, 84, 88, 0.65);
+      --opaque-separator: #38383A;
+
+      --system-blue: #0A84FF;
+      --system-blue-tint: rgba(10, 132, 255, 0.18);
+      --system-green: #30D158;
+      --system-green-tint: rgba(48, 209, 88, 0.18);
+      --system-red: #FF453A;
+      --system-red-tint: rgba(255, 69, 58, 0.18);
+      --system-orange: #FF9F0A;
+      --system-orange-tint: rgba(255, 159, 10, 0.18);
+      --system-indigo: #5E5CE6;
+
+      --glass-bg: rgba(34, 34, 38, 0.72);
+      --glass-bg-elevated: rgba(44, 44, 48, 0.8);
+      --glass-border-outer: rgba(255, 255, 255, 0.18);
+      --glass-specular-top: rgba(255, 255, 255, 0.24);
+      --glass-specular-bottom: rgba(255, 255, 255, 0.06);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Reduce Transparency Accessibility Adaptation */
+    @media (prefers-reduced-transparency: reduce) {
+      :root, html.dark {
+        --glass-bg: var(--secondary-system-grouped-bg);
+        --glass-bg-elevated: var(--secondary-system-grouped-bg);
+        --glass-blur: 0px;
+        --glass-saturate: 100%;
+      }
+    }
+    html.reduce-transparency {
+      --glass-bg: var(--secondary-system-grouped-bg);
+      --glass-bg-elevated: var(--secondary-system-grouped-bg);
+      --glass-blur: 0px;
+      --glass-saturate: 100%;
+    }
+
+    /* High Contrast Accessibility Adaptation */
+    html.high-contrast {
+      --separator: var(--label);
+      --glass-border-outer: var(--label);
+    }
+
+    /* Reduce Motion Accessibility Adaptation */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* =========================================================================
+       2. BASE RESET & ADAPTIVE iOS 27 WINDOW FRAME
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font: var(--type-body);
+      color: var(--label);
+      background-color: var(--system-grouped-bg);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Desktop/iPad Centered iOS Window Container */
+    .ios-viewport-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--system-grouped-bg);
+    }
+
+    @media (min-width: 540px) {
+      .ios-viewport-wrapper {
+        padding: 16px;
+        background: radial-gradient(circle at 50% 0%, rgba(0, 122, 255, 0.07), transparent 65%), var(--system-grouped-bg);
+      }
+      .ios-device-window {
+        width: 100%;
+        max-width: 480px;
+        height: min(880px, calc(100vh - 32px));
+        border-radius: var(--radius-device);
+        border: 0.5px solid var(--separator);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 539px) {
+      .ios-device-window {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+    }
+
+    .ios-device-window {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--system-grouped-bg);
+    }
+
+    /* =========================================================================
+       3. LIQUID GLASS 2.0 FLOATING LAYER & .interactive() ENGINE
+       ========================================================================= */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border: 0.5px solid var(--glass-border-outer);
+      box-shadow:
+        inset 0 1px 0.5px var(--glass-specular-top),
+        inset 0 -0.5px 0.5px var(--glass-specular-bottom),
+        var(--glass-shadow);
+    }
+
+    /* .interactive() Touch-Point Illumination, Scale & Bounce */
+    .glass-interactive {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition:
+        transform 0.32s var(--spring-interactive),
+        background-color 0.2s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .glass-interactive::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle 72px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        rgba(255, 255, 255, 0.45),
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    html.dark .glass-interactive::after {
+      background: radial-gradient(
+        circle 72px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 75%
+      );
+    }
+
+    .glass-interactive:hover::after,
+    .glass-interactive:active::after {
+      opacity: 1;
+    }
+
+    .glass-interactive:active {
+      transform: scale(0.95);
+    }
+
+    /* Native Glass Button Styles: .glass & .glassProminent */
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-capsule);
+      font: var(--type-subheadline);
+      font-weight: 600;
+      color: var(--label);
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border: 0.5px solid var(--glass-border-outer);
+      box-shadow:
+        inset 0 1px 0.5px var(--glass-specular-top),
+        0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-glass-prominent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: var(--radius-capsule);
+      font: var(--type-headline);
+      color: #FFFFFF;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 100%), var(--system-blue);
+      border: 0.5px solid rgba(0, 0, 0, 0.16);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+        0 6px 20px rgba(0, 122, 255, 0.32);
+    }
+
+    html.dark .btn-glass-prominent {
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.38),
+        0 6px 22px rgba(10, 132, 255, 0.38);
+    }
+
+    .btn-glass-prominent:disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .btn-plain {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      font: var(--type-subheadline);
+      font-weight: 500;
+      color: var(--system-blue);
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.25s var(--spring-interactive);
+    }
+    .btn-plain:active {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       4. COLLAPSIBLE NAVIGATION STACK (TOP FLOATING BAR)
+       ========================================================================= */
+    .nav-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top, 8px);
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* Transparent over top of grouped background until scrolled */
+    .nav-bar.at-top {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom: 0.5px solid transparent;
+      box-shadow: none;
+    }
+
+    /* Liquid Glass activates when scrolled into inline mode */
+    .nav-bar.scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-bottom: 0.5px solid var(--glass-border-outer);
+      box-shadow: inset 0 -0.5px 0 var(--glass-specular-bottom), 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-bar-inner {
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-inline-title {
+      font: var(--type-headline);
+      color: var(--label);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-bar.scrolled .nav-inline-title {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Embedded .searchable Liquid Glass Pill */
+    .nav-search-container {
+      padding: 0 16px 10px 16px;
+    }
+
+    .searchable-pill {
+      height: 38px;
+      border-radius: var(--radius-capsule);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .searchable-pill input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font: var(--type-subheadline);
+      color: var(--label);
+      user-select: text;
+    }
+
+    .searchable-pill input::placeholder {
+      color: var(--secondary-label);
+    }
+
+    /* =========================================================================
+       5. SCROLLABLE CONTENT LAYER (STRICTLY OPAQUE SEMANTIC SURFACES)
+       ========================================================================= */
+    .tab-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-top: calc(env(safe-area-inset-top, 8px) + 56px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 104px);
+      scroll-behavior: smooth;
+    }
+
+    .tab-scroll-area.has-search {
+      padding-top: calc(env(safe-area-inset-top, 8px) + 104px);
+    }
+
+    .large-title-header {
+      padding: 4px 16px 14px 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .large-title-text {
+      font: var(--type-large-title);
+      letter-spacing: -0.022em;
+      color: var(--label);
+    }
+
+    /* Inset Grouped Section & Cells (NO Liquid Glass allowed here) */
+    .grouped-section {
+      margin: 0 16px 20px 16px;
+    }
+
+    .section-header {
+      font: var(--type-footnote);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--secondary-label);
+      padding: 0 16px 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grouped-card {
+      background-color: var(--secondary-system-grouped-bg);
+      border-radius: var(--radius-grouped);
+      overflow: hidden;
+    }
+
+    .grouped-row {
+      position: relative;
+      min-height: 48px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--secondary-system-grouped-bg);
+      transition: background-color 0.15s ease;
+    }
+
+    .grouped-row.tappable {
+      cursor: pointer;
+    }
+    .grouped-row.tappable:active {
+      background-color: var(--tertiary-system-grouped-bg);
+    }
+
+    /* 0.5pt Hairline Separator Inset to Text */
+    .grouped-row:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 0;
+      bottom: 0;
+      height: 0.5px;
+      background-color: var(--separator);
+    }
+
+    .grouped-row.has-leading-icon:not(:last-child)::after {
+      left: 52px;
+    }
+
+    /* =========================================================================
+       6. PRACTICE TAB SPECIFIC ELEMENTS
+       ========================================================================= */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-capsule);
+      font: var(--type-caption1);
+      font-weight: 600;
+    }
+
+    .badge-blue {
+      background-color: var(--system-blue-tint);
+      color: var(--system-blue);
+    }
+
+    .badge-orange {
+      background-color: var(--system-orange-tint);
+      color: var(--system-orange);
+    }
+
+    .badge-green {
+      background-color: var(--system-green-tint);
+      color: var(--system-green);
+    }
+
+    .badge-red {
+      background-color: var(--system-red-tint);
+      color: var(--system-red);
+    }
+
+    /* Audio Playback Controls Strip */
+    .audio-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 0 16px 18px 16px;
+    }
+
+    .audio-pill-btn {
+      min-height: 50px;
+      border-radius: var(--radius-capsule);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: var(--type-subheadline);
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    /* SF Symbol Audio Waveform Animation */
+    .waveform-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 16px;
+    }
+    .waveform-bars span {
+      width: 2.5px;
+      height: 6px;
+      border-radius: 2px;
+      background-color: var(--system-blue);
+      transition: height 0.15s ease;
+    }
+    .waveform-bars span:nth-child(2) { height: 12px; }
+    .waveform-bars span:nth-child(3) { height: 8px; }
+    .waveform-bars span:nth-child(4) { height: 14px; }
+
+    .speaking .waveform-bars span {
+      animation: sfWave 0.65s ease-in-out infinite alternate;
+    }
+    .speaking .waveform-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .speaking .waveform-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .speaking .waveform-bars span:nth-child(4) { animation-delay: 0.1s; }
+
+    @keyframes sfWave {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+
+    /* Spelling Input Field inside Opaque Grouped Cell */
+    .spelling-input-box {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: var(--label);
+      user-select: text;
+    }
+
+    .spelling-input-box::placeholder {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: normal;
+      color: var(--tertiary-label);
+    }
+
+    /* Character-by-Character Diff Chips */
+    .diff-letters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .diff-char {
+      min-width: 24px;
+      height: 30px;
+      padding: 0 5px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diff-char.match {
+      background-color: var(--system-green-tint);
+      color: var(--system-green);
+    }
+    .diff-char.wrong {
+      background-color: var(--system-red-tint);
+      color: var(--system-red);
+      text-decoration: line-through;
+    }
+    .diff-char.missing {
+      background-color: var(--system-orange-tint);
+      color: var(--system-orange);
+    }
+    .diff-char.neutral {
+      background-color: var(--tertiary-system-grouped-bg);
+      color: var(--label);
+    }
+
+    /* =========================================================================
+       7. FLOATING LIQUID GLASS 2.0 TAB BAR (ROOT TABVIEW)
+       ========================================================================= */
+    .floating-tab-bar-wrapper {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 10px) + 10px);
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .floating-tab-bar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      height: 64px;
+      border-radius: var(--radius-capsule);
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tab-item {
+      position: relative;
+      height: 54px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-capsule);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--secondary-label);
+      cursor: pointer;
+      transition:
+        color 0.2s ease,
+        background-color 0.22s ease,
+        transform 0.3s var(--spring-interactive);
+    }
+
+    .tab-item:active {
+      transform: scale(0.92);
+    }
+
+    .tab-item.active {
+      color: var(--system-blue);
+      background-color: var(--system-blue-tint);
+    }
+
+    .tab-item svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .tab-item span.tab-label {
+      font: var(--type-caption2);
+      letter-spacing: 0.01em;
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 20px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: var(--radius-capsule);
+      background-color: var(--system-red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       8. NATIVE iOS 27 SHEETS (DETENTS, GRABBER, DRAG-TO-DISMISS)
+       ========================================================================= */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ios-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      background-color: var(--system-grouped-bg);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      max-height: 92%;
+      height: 62%;
+      transform: translateY(105%);
+      transition: transform 0.38s var(--spring-sheet), height 0.34s var(--spring-sheet);
+    }
+
+    .ios-sheet.open {
+      transform: translateY(0);
+    }
+
+    .ios-sheet.detent-large {
+      height: 90%;
+    }
+
+    .sheet-header-glass {
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 8px 16px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: var(--radius-capsule);
+      background-color: var(--tertiary-label);
+      margin-bottom: 10px;
+      cursor: grab;
+    }
+
+    .sheet-title-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 32px;
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 0 calc(env(safe-area-inset-bottom, 16px) + 20px) 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* =========================================================================
+       9. SWIPE-TO-DELETE ROW SUPPORT (MISTAKES TAB)
+       ========================================================================= */
+    .swipe-wrapper {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--system-red);
+    }
+
+    .swipe-delete-action {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 84px;
+      background-color: var(--system-red);
+      color: #FFFFFF;
+      border: none;
+      font: var(--type-subheadline);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .swipe-content {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.25s var(--spring-interactive);
+    }
+
+    /* iOS Native Switch Control */
+    .ios-switch {
+      position: relative;
+      width: 51px;
+      height: 31px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--quaternary-label);
+      border-radius: var(--radius-capsule);
+      outline: none;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.28s var(--spring-interactive);
+    }
+    .ios-switch:checked {
+      background-color: var(--system-green);
+    }
+    .ios-switch:checked::after {
+      transform: translateX(20px);
+    }
+
+    /* Custom Textarea inside Grouped Card */
+    .grouped-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 14px 16px;
+      font: var(--type-subheadline);
+      font-family: var(--font-mono);
+      color: var(--label);
+      resize: vertical;
+      min-height: 140px;
+      user-select: text;
+    }
+
+    .grouped-textarea::placeholder {
+      font-family: var(--font-sans);
+      color: var(--tertiary-label);
+    }
+
+    /* Utility visibility */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="ios-viewport-wrapper">
+  <div class="ios-device-window" id="appWindow">
+
+    <!-- =======================================================================
+         TOP COLLAPSIBLE NAVIGATION BAR (LIQUID GLASS 2.0 WHEN SCROLLED)
+         ======================================================================= -->
+    <header class="nav-bar at-top" id="topNavBar">
+      <div class="nav-bar-inner">
+        <div style="min-width: 80px; display: flex; align-items: center;">
+          <button id="navBackBtn" class="btn-plain hidden" onclick="exitDrillToBank()" aria-label="返回">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>返回</span>
+          </button>
+        </div>
+
+        <div class="nav-inline-title" id="navInlineTitle">DSE 串字通</div>
+
+        <div style="min-width: 80px; display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+          <!-- Mode & Audio Quick Pill (Practice Tab) -->
+          <button id="navModeBtn" class="btn-glass glass-interactive" style="min-height: 34px; padding: 0 12px; font-size: 13px;" onclick="openSheet('modeSheet')">
+            <span id="navModeLabel">DSE 無限題庫</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Embedded .searchable Pill (Visible on Word Bank Tab) -->
+      <div class="nav-search-container hidden" id="navSearchContainer">
+        <div class="searchable-pill liquid-glass">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--secondary-label)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="wordSearchInput" placeholder="搜尋英文生字或中文解釋..." oninput="handleWordSearch(this.value)" />
+          <button id="clearSearchBtn" class="hidden" onclick="clearWordSearch()" style="border:none; background:var(--tertiary-label); color:#fff; width:18px; height:18px; border-radius:50%; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer;">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         TAB 1: 練習 (PRACTICE)
+         ======================================================================= -->
+    <main class="tab-scroll-area" id="tab-practice" onscroll="handleScroll(this)">
+      <div class="large-title-header">
+        <div>
+          <div style="font: var(--type-caption1); color: var(--system-blue); font-weight: 600; margin-bottom: 2px;" id="practiceSubtitle">HKDSE LV4–5** 無限連刷</div>
+          <h1 class="large-title-text">串字練習</h1>
+        </div>
+        <div class="badge-pill badge-orange" id="streakPill">
+          <span>🔥</span>
+          <span id="streakValue">0 連勝</span>
+        </div>
+      </div>
+
+      <!-- Liquid Glass Audio Control Strip -->
+      <div class="audio-strip">
+        <button class="audio-pill-btn liquid-glass glass-interactive" id="btnSpeakWord" onclick="speakWord()">
+          <span class="waveform-bars" id="wordWaveform">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span>朗讀單字</span>
+          <span style="font: var(--type-caption2); color: var(--secondary-label); margin-left: 2px;">Tab</span>
+        </button>
+
+        <button class="audio-pill-btn liquid-glass glass-interactive" id="btnSpeakSentence" onclick="speakSentence()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--system-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>朗讀例句</span>
+        </button>
+      </div>
+
+      <!-- Quick Accent & Speed Bar (Liquid Glass .regular pills) -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin: 0 16px 18px 16px; gap: 8px;">
+        <div style="display: flex; gap: 6px;">
+          <button class="btn-glass glass-interactive" id="pillAccent" style="min-height: 34px; padding: 0 12px; font-size: 13px;" onclick="toggleAccent()">
+            🇬🇧 UK 英式
+          </button>
+          <button class="btn-glass glass-interactive" id="pillSpeed" style="min-height: 34px; padding: 0 12px; font-size: 13px;" onclick="toggleSpeed()">
+            1.0× 正常語速
+          </button>
+        </div>
+        <div style="font: var(--type-caption1); color: var(--secondary-label);" id="sessionProgressText">
+          已練 0 題 · 準確率 --%
+        </div>
+      </div>
+
+      <!-- Prompt Card (Opaque Inset Grouped Surface - NO Glass) -->
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>詞義與語境提示</span>
+          <span id="wordPosLabel" style="font-family: var(--font-mono); font-weight: 600; color: var(--system-blue); text-transform: lowercase;">v.</span>
+        </div>
+        <div class="grouped-card">
+          <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px;">
+            <div style="font: var(--type-title3); color: var(--label);" id="promptMeaningZh">載入題庫中...</div>
+            <div style="font: var(--type-subheadline); color: var(--secondary-label);" id="promptMeaningEn">Loading definition...</div>
+          </div>
+
+          <div class="grouped-row" id="promptSentenceRow" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px;">
+            <div style="font: var(--type-caption1); color: var(--secondary-label);">DSE 語境例句</div>
+            <div style="font: var(--type-callout); color: var(--label); line-height: 1.45;" id="promptSentenceText">
+              Loading contextual sentence...
+            </div>
+          </div>
+
+          <!-- Progressive Hint Row -->
+          <div class="grouped-row tappable" id="hintTriggerRow" onclick="cycleProgressiveHint()">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--system-orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span style="font: var(--type-subheadline); color: var(--system-blue); font-weight: 500;" id="hintActionLabel">漸進式提示（字母數 / 首尾字母 / 音標）</span>
+            </div>
+            <span style="font: var(--type-caption1); color: var(--secondary-label);" id="hintStepBadge">0/3</span>
+          </div>
+
+          <div class="grouped-row hidden" id="hintRevealRow" style="background-color: var(--tertiary-system-grouped-bg); justify-content: center;">
+            <span style="font-family: var(--font-mono); font-size: 16px; font-weight: 600; letter-spacing: 0.14em; color: var(--system-indigo);" id="hintRevealText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spelling Input Cell & Prominent Glass Action -->
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>拼寫輸入</span>
+          <span id="onlineLoadingTag" class="hidden" style="color: var(--system-blue);">🌐 正在從詞典抽取生字...</span>
+        </div>
+        <div class="grouped-card" id="inputCard">
+          <form onsubmit="submitSpelling(event)">
+            <input
+              type="text"
+              id="spellingInput"
+              class="spelling-input-box"
+              placeholder="聆聽發音後在此輸入英文串法"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+          </form>
+        </div>
+
+        <!-- Primary Action Controls (Floating Liquid Glass Buttons) -->
+        <div id="preAnswerActions" style="display: flex; align-items: center; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn-glass glass-interactive" style="flex: 1;" onclick="skipCurrentWord()">
+            跳過此題
+          </button>
+          <button type="button" class="btn-glass-prominent glass-interactive" style="flex: 2;" onclick="submitSpelling()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>核對串法</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Result & Character Diff Feedback (Opaque Inset Grouped Card) -->
+      <div class="grouped-section hidden" id="resultSection">
+        <div class="section-header">
+          <span id="resultHeaderLabel">核對結果</span>
+          <span id="resultIpaLabel" style="font-family: var(--font-mono); text-transform: none;"></span>
+        </div>
+        <div class="grouped-card">
+          <div class="grouped-row" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="resultStatusIcon" style="font-size: 22px;">✅</span>
+              <div>
+                <div style="font: var(--type-headline);" id="resultStatusTitle">完全正確！</div>
+                <div style="font: var(--type-footnote); color: var(--secondary-label);" id="resultStatusSub">串法無誤，已計入連勝</div>
+              </div>
+            </div>
+            <button class="btn-glass glass-interactive" style="min-height: 36px; padding: 0 12px; font-size: 13px;" onclick="speakWord()">
+              🔊 再聽
+            </button>
+          </div>
+
+          <div class="grouped-row" id="diffUserRow" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+            <span style="font: var(--type-caption1); color: var(--secondary-label);">你的拼寫：</span>
+            <div class="diff-letters" id="diffUserLetters"></div>
+          </div>
+
+          <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+            <span style="font: var(--type-caption1); color: var(--secondary-label);">正確串法：</span>
+            <div class="diff-letters" id="diffTargetLetters"></div>
+          </div>
+
+          <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+            <span style="font: var(--type-caption1); color: var(--secondary-label);">完整例句：</span>
+            <div style="font: var(--type-subheadline); color: var(--label); line-height: 1.45;" id="resultFullSentence"></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn-glass-prominent glass-interactive" style="width: 100%;" id="btnNextQuestion" onclick="loadNextQuestion()">
+            <span>下一題 (Enter)</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         TAB 2: 字庫 (WORD BANK)
+         ======================================================================= -->
+    <section class="tab-scroll-area has-search hidden" id="tab-bank" onscroll="handleScroll(this)">
+      <div class="large-title-header">
+        <div>
+          <div style="font: var(--type-caption1); color: var(--secondary-label);">精選高頻易錯詞彙</div>
+          <h1 class="large-title-text">DSE 字庫</h1>
+        </div>
+        <span class="badge-pill badge-blue" id="bankCountBadge">130 字</span>
+      </div>
+
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>點擊單字查看音標及例句</span>
+          <span>Lv4–5**</span>
+        </div>
+        <div class="grouped-card" id="wordBankList">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: 錯題本 (MISTAKES)
+         ======================================================================= -->
+    <section class="tab-scroll-area hidden" id="tab-mistakes" onscroll="handleScroll(this)">
+      <div class="large-title-header">
+        <div>
+          <div style="font: var(--type-caption1); color: var(--system-red);">自動收錄拼寫失誤詞彙</div>
+          <h1 class="large-title-text">錯題本</h1>
+        </div>
+        <span class="badge-pill badge-red" id="mistakesCountBadge">0 字</span>
+      </div>
+
+      <!-- Start Mistake Drill Action -->
+      <div id="mistakesActionBox" class="grouped-section hidden">
+        <button class="btn-glass-prominent glass-interactive" style="width: 100%;" onclick="startMistakeDrill()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>開始錯題特訓</span>
+        </button>
+      </div>
+
+      <div class="grouped-section" id="mistakesListContainer">
+        <div class="section-header">
+          <span>向左滑動或點擊刪除已掌握詞彙</span>
+        </div>
+        <div class="grouped-card" id="mistakesList">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="mistakesEmptyState" class="grouped-section">
+        <div class="grouped-card" style="padding: 36px 20px; text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 10px;">🎯</div>
+          <div style="font: var(--type-headline); margin-bottom: 4px;">暫無錯題紀錄</div>
+          <div style="font: var(--type-subheadline); color: var(--secondary-label);">練習時答錯嘅生字會自動儲存喺度，方便考前集中重溫。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: 自訂與設定 (CUSTOM & SETTINGS)
+         ======================================================================= -->
+    <section class="tab-scroll-area hidden" id="tab-custom" onscroll="handleScroll(this)">
+      <div class="large-title-header">
+        <div>
+          <div style="font: var(--type-caption1); color: var(--secondary-label);">學校默書表與系統偏好</div>
+          <h1 class="large-title-text">自訂與設定</h1>
+        </div>
+      </div>
+
+      <!-- Custom Dictation List Editor -->
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>自訂學校默書生字表</span>
+          <button class="btn-plain" style="min-height: 24px; padding: 0; font-size: 13px;" onclick="fillSampleCustomList()">填入範例</button>
+        </div>
+        <div class="grouped-card">
+          <textarea
+            id="customListTextarea"
+            class="grouped-textarea"
+            placeholder="每行輸入一個生字（可加中文解釋），例如：&#10;accommodate - 容納；提供住宿&#10;conscientious - 盡責的；一絲不苟的&#10;ubiquitous - 無處不在的"
+            oninput="saveCustomListFromTextarea()"
+          ></textarea>
+          <div class="grouped-row" style="justify-content: space-between; background-color: var(--tertiary-system-grouped-bg);">
+            <span style="font: var(--type-footnote); color: var(--secondary-label);" id="customParsedCount">已識別 0 個生字</span>
+            <button class="btn-plain" style="min-height: 30px; color: var(--system-red);" onclick="clearCustomList()">清空</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <button class="btn-glass-prominent glass-interactive" style="width: 100%;" id="btnStartCustomDrill" onclick="startCustomDrill()">
+            <span>練習自訂字表</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TTS Speech Settings (Inset Grouped Form) -->
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>TTS 語音合成設定</span>
+        </div>
+        <div class="grouped-card">
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">發音口音</span>
+            <select id="settingAccentSelect" onchange="changeAccentFromSelect(this.value)" style="border:none; background:transparent; font: var(--type-body); color: var(--system-blue); outline: none; text-align: right; cursor: pointer;">
+              <option value="en-GB">🇬🇧 英式英語 (UK)</option>
+              <option value="en-US">🇺🇸 美式英語 (US)</option>
+            </select>
+          </div>
+
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">朗讀語音引擎</span>
+            <select id="settingVoiceSelect" onchange="changeVoiceEngine(this.value)" style="border:none; background:transparent; font: var(--type-subheadline); color: var(--secondary-label); max-width: 190px; outline: none; text-align: right; cursor: pointer;">
+              <option value="">系統預設最佳語音</option>
+            </select>
+          </div>
+
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">朗讀語速</span>
+            <select id="settingSpeedSelect" onchange="changeSpeedFromSelect(this.value)" style="border:none; background:transparent; font: var(--type-body); color: var(--system-blue); outline: none; text-align: right; cursor: pointer;">
+              <option value="1.0">1.0× 正常</option>
+              <option value="0.75">0.75× 慢速清晰</option>
+              <option value="0.6">0.6× 逐音節拼讀</option>
+            </select>
+          </div>
+
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">新題自動讀音</span>
+            <input type="checkbox" class="ios-switch" id="settingAutoSpeak" checked onchange="toggleSetting('autoSpeak', this.checked)" />
+          </div>
+
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">對錯提示音效</span>
+            <input type="checkbox" class="ios-switch" id="settingSoundFx" checked onchange="toggleSetting('soundFx', this.checked)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance & iOS 27 Liquid Glass Accessibility Settings -->
+      <div class="grouped-section">
+        <div class="section-header">
+          <span>外觀與輔助使用 (iOS 27)</span>
+        </div>
+        <div class="grouped-card">
+          <div class="grouped-row">
+            <span style="font: var(--type-body);">外觀主題</span>
+            <select id="settingThemeSelect" onchange="applyTheme(this.value)" style="border:none; background:transparent; font: var(--type-body); color: var(--system-blue); outline: none; text-align: right; cursor: pointer;">
+              <option value="auto">跟隨系統 (Auto)</option>
+              <option value="light">淺色模式 (Light)</option>
+              <option value="dark">深色模式 (Dark)</option>
+            </select>
+          </div>
+
+          <div class="grouped-row">
+            <div>
+              <div style="font: var(--type-body);">減少透明度</div>
+              <div style="font: var(--type-caption1); color: var(--secondary-label);">Liquid Glass 自動轉為實色材質</div>
+            </div>
+            <input type="checkbox" class="ios-switch" id="settingReduceTransparency" onchange="toggleReduceTransparency(this.checked)" />
+          </div>
+
+          <div class="grouped-row">
+            <div>
+              <div style="font: var(--type-body);">增強對比度</div>
+              <div style="font: var(--type-caption1); color: var(--secondary-label);">強化分隔線與玻璃邊框輪廓</div>
+            </div>
+            <input type="checkbox" class="ios-switch" id="settingHighContrast" onchange="toggleHighContrast(this.checked)" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         BOTTOM FLOATING TABVIEW BAR (LIQUID GLASS 2.0 CAPSULE)
+         ======================================================================= -->
+    <nav class="floating-tab-bar-wrapper" aria-label="主導覽列">
+      <div class="floating-tab-bar liquid-glass">
+        <button class="tab-item glass-interactive active" data-tab="practice" onclick="switchTab('practice')">
+          <!-- SF Symbol: waveform.and.mic / character.book.closed -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <span class="tab-label">練習</span>
+        </button>
+
+        <button class="tab-item glass-interactive" data-tab="bank" onclick="switchTab('bank')">
+          <!-- SF Symbol: books.vertical -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span class="tab-label">字庫</span>
+        </button>
+
+        <button class="tab-item glass-interactive" data-tab="mistakes" onclick="switchTab('mistakes')">
+          <!-- SF Symbol: exclamationmark.bubble / bookmark -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="tab-label">錯題本</span>
+          <span class="tab-badge hidden" id="tabMistakesBadge">0</span>
+        </button>
+
+        <button class="tab-item glass-interactive" data-tab="custom" onclick="switchTab('custom')">
+          <!-- SF Symbol: slider.horizontal.3 -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span class="tab-label">自訂</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =======================================================================
+         NATIVE iOS 27 SHEETS (MODE SELECTOR & WORD DETAIL)
+         ======================================================================= -->
+    <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeActiveSheet()"></div>
+
+    <!-- Sheet 1: Practice Mode Switcher -->
+    <div class="ios-sheet" id="modeSheet" role="dialog" aria-modal="true" aria-labelledby="modeSheetTitle">
+      <div class="sheet-header-glass liquid-glass" id="modeSheetHeader">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-title-row">
+          <button class="btn-plain" style="min-height: 32px; padding: 0;" onclick="toggleSheetDetent('modeSheet')">展開</button>
+          <span style="font: var(--type-headline);" id="modeSheetTitle">選擇練習題庫模式</span>
+          <button class="btn-plain" style="min-height: 32px; padding: 0; font-weight: 600;" onclick="closeActiveSheet()">完成</button>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <div class="grouped-section">
+          <div class="section-header"><span>無限題庫模式</span></div>
+          <div class="grouped-card">
+            <div class="grouped-row tappable" onclick="selectPracticeMode('dse')">
+              <div>
+                <div style="font: var(--type-headline);">DSE Lv4–5** 無限題庫</div>
+                <div style="font: var(--type-footnote); color: var(--secondary-label);">內置 130 個高頻易錯字，不重複循環無限連刷</div>
+              </div>
+              <span id="check-mode-dse" style="color: var(--system-blue); font-weight: 700; font-size: 18px;">✓</span>
+            </div>
+
+            <div class="grouped-row tappable" onclick="selectPracticeMode('online')">
+              <div>
+                <div style="font: var(--type-headline);">🌐 線上詞典無限抽字</div>
+                <div style="font: var(--type-footnote); color: var(--secondary-label);">實時連線英英詞典庫抽取高階學術詞彙與例句</div>
+              </div>
+              <span id="check-mode-online" class="hidden" style="color: var(--system-blue); font-weight: 700; font-size: 18px;">✓</span>
+            </div>
+
+            <div class="grouped-row tappable" onclick="selectPracticeMode('mistakes')">
+              <div>
+                <div style="font: var(--type-headline);">錯題本重點重溫</div>
+                <div style="font: var(--type-footnote); color: var(--secondary-label);" id="sheetMistakeSub">集中重練曾串錯嘅單字</div>
+              </div>
+              <span id="check-mode-mistakes" class="hidden" style="color: var(--system-blue); font-weight: 700; font-size: 18px;">✓</span>
+            </div>
+
+            <div class="grouped-row tappable" onclick="selectPracticeMode('custom')">
+              <div>
+                <div style="font: var(--type-headline);">自訂默書生字表</div>
+                <div style="font: var(--type-footnote); color: var(--secondary-label);" id="sheetCustomSub">練習你匯入嘅學校默書表</div>
+              </div>
+              <span id="check-mode-custom" class="hidden" style="color: var(--system-blue); font-weight: 700; font-size: 18px;">✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sheet 2: Word Detail Inspector Sheet -->
+    <div class="ios-sheet" id="wordDetailSheet" role="dialog" aria-modal="true">
+      <div class="sheet-header-glass liquid-glass" id="wordDetailHeader">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-title-row">
+          <button class="btn-plain" style="min-height: 32px; padding: 0;" onclick="toggleSheetDetent('wordDetailSheet')">展開</button>
+          <span style="font: var(--type-headline);">單字詳情</span>
+          <button class="btn-plain" style="min-height: 32px; padding: 0; font-weight: 600;" onclick="closeActiveSheet()">完成</button>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <div class="grouped-section">
+          <div class="grouped-card">
+            <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 16px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                <span style="font: var(--type-title1); font-family: var(--font-mono);" id="detailWordTitle">accommodate</span>
+                <button class="btn-glass-prominent glass-interactive" style="min-height: 40px; padding: 0 16px; font-size: 15px;" onclick="speakDetailWord()">
+                  🔊 朗讀
+                </button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge-pill badge-blue" id="detailWordPos">v.</span>
+                <span style="font-family: var(--font-mono); font-size: 14px; color: var(--secondary-label);" id="detailWordIpa">/əˈkɒmədeɪt/</span>
+              </div>
+            </div>
+
+            <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+              <span style="font: var(--type-caption1); color: var(--secondary-label);">中文解釋</span>
+              <span style="font: var(--type-headline);" id="detailWordZh">容納；提供住宿</span>
+            </div>
+
+            <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+              <span style="font: var(--type-caption1); color: var(--secondary-label);">英文釋義</span>
+              <span style="font: var(--type-subheadline); color: var(--secondary-label);" id="detailWordEn">To provide lodging or sufficient space for.</span>
+            </div>
+
+            <div class="grouped-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+              <span style="font: var(--type-caption1); color: var(--secondary-label);">DSE 語境例句</span>
+              <span style="font: var(--type-callout); line-height: 1.45;" id="detailWordSentence">The hall can accommodate 500 people.</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 14px;">
+            <button class="btn-glass glass-interactive" style="flex: 1;" onclick="addDetailWordToMistakes()">
+              ＋ 加入錯題本
+            </button>
+            <button class="btn-glass-prominent glass-interactive" style="flex: 1;" onclick="practiceSingleWordFromDetail()">
+              立即練習此字
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ===========================================================================
+  // 1. CURATED 130+ HKDSE LV4–5** HIGH-FREQUENCY SPELLING TRAP VOCABULARY BANK
+  // ===========================================================================
+  const DSE_WORD_BANK = [
+    { word: "accommodate", ipa: "/əˈkɒmədeɪt/", pos: "v.", zh: "容納；提供住宿；順應", en: "To provide lodging or sufficient space for.", sentence: "The new community hall can accommodate up to five hundred residents." },
+    { word: "conscientious", ipa: "/ˌkɒnʃiˈenʃəs/", pos: "adj.", zh: "盡責的；一絲不苟的；勤勉的", en: "Wishing to do one's work or duty well and thoroughly.", sentence: "As a conscientious student, she always proofreads her essay before submission." },
+    { word: "questionnaire", ipa: "/ˌkwestʃəˈneə(r)/", pos: "n.", zh: "問卷；調查表", en: "A set of printed or written questions for a survey.", sentence: "Our group distributed an online questionnaire to gather students' views." },
+    { word: "occurrence", ipa: "/əˈkʌrəns/", pos: "n.", zh: "發生的事情；事件；出現", en: "An incident or event; the fact of something occurring.", sentence: "Extreme weather events have become a frequent occurrence worldwide." },
+    { word: "ubiquitous", ipa: "/juːˈbɪkwɪtəs/", pos: "adj.", zh: "無處不在的；十分普遍的", en: "Present, appearing, or found everywhere.", sentence: "Smartphones have become ubiquitous in modern urban society." },
+    { word: "ameliorate", ipa: "/əˈmiːliəreɪt/", pos: "v.", zh: "改善；減輕（問題或困境）", en: "To make something bad or unsatisfactory better.", sentence: "New housing policies aim to ameliorate the living conditions of low-income families." },
+    { word: "bourgeoisie", ipa: "/ˌbʊəʒwɑːˈziː/", pos: "n.", zh: "中產階級；資產階級", en: "The middle class, typically with reference to its perceived materialistic values.", sentence: "The novel satirizes the values of the nineteenth-century bourgeoisie." },
+    { word: "camaraderie", ipa: "/ˌkæməˈrɑːdəri/", pos: "n.", zh: "同袍情誼；團隊友愛精神", en: "Mutual trust and friendship among people who spend time together.", sentence: "Training together for the inter-school competition built strong camaraderie." },
+    { word: "idiosyncrasy", ipa: "/ˌɪdiəˈsɪŋkrəsi/", pos: "n.", zh: "個人獨特習性；怪癖", en: "A mode of behaviour or way of thought peculiar to an individual.", sentence: "Every language has its own grammatical rules and idiomatic idiosyncrasy." },
+    { word: "surveillance", ipa: "/sɜːˈveɪləns/", pos: "n.", zh: "監視；監控", en: "Close observation, especially of a suspected person or public area.", sentence: "Public privacy advocates raised concerns over widespread CCTV surveillance." },
+    { word: "perseverance", ipa: "/ˌpɜːsɪˈvɪərəns/", pos: "n.", zh: "毅力；堅持不懈", en: "Persistence in doing something despite difficulty or delay in achieving success.", sentence: "Success in the HKDSE requires both smart revision strategies and perseverance." },
+    { word: "procrastinate", ipa: "/prəˈkræstɪneɪt/", pos: "v.", zh: "拖延；耽擱", en: "To delay or postpone action; put off doing something.", sentence: "Students often procrastinate when faced with challenging writing assignments." },
+    { word: "meticulous", ipa: "/məˈtɪkjələs/", pos: "adj.", zh: "一絲不苟的；極為謹慎的", en: "Showing great attention to detail; very careful and precise.", sentence: "She kept meticulous notes throughout every chemistry experiment." },
+    { word: "ambivalent", ipa: "/æmˈbɪvələnt/", pos: "adj.", zh: "矛盾的；猶豫不決的", en: "Having mixed feelings or contradictory ideas about something.", sentence: "Many residents remain ambivalent about the proposed harbourfront reclamation." },
+    { word: "exacerbate", ipa: "/ɪɡˈzæsəbeɪt/", pos: "v.", zh: "使惡化；加劇", en: "To make a problem, bad situation, or negative feeling worse.", sentence: "Heavy traffic congestion continues to exacerbate air pollution in the city." },
+    { word: "discrepancy", ipa: "/dɪˈskrepənsi/", pos: "n.", zh: "差異；不一致；出入", en: "A lack of compatibility or similarity between two or more facts.", sentence: "Auditors discovered a major discrepancy between the reported and actual figures." },
+    { word: "phenomenon", ipa: "/fəˈnɒmɪnən/", pos: "n.", zh: "現象；奇蹟", en: "A fact or situation that is observed to exist or happen.", sentence: "Binge-watching short videos has become a global cultural phenomenon." },
+    { word: "consensus", ipa: "/kənˈsensəs/", pos: "n.", zh: "共識；一致意見", en: "A general agreement among a group of people.", sentence: "The committee failed to reach a consensus on the school uniform policy." },
+    { word: "entrepreneur", ipa: "/ˌɒntrəprəˈnɜː(r)/", pos: "n.", zh: "企業家；創業者", en: "A person who sets up a business, taking on financial risks.", sentence: "The young entrepreneur launched an eco-friendly packaging startup." },
+    { word: "miscellaneous", ipa: "/ˌmɪsəˈleɪniəs/", pos: "adj.", zh: "雜項的；各種各樣的", en: "Composed of members or elements of different kinds.", sentence: "The budget includes a small fund for miscellaneous classroom expenses." },
+    { word: "rhythm", ipa: "/ˈrɪðəm/", pos: "n.", zh: "節奏；韻律；規律", en: "A strong, regular, repeated pattern of movement or sound.", sentence: "Maintaining a steady daily study rhythm prevents last-minute exam panic." },
+    { word: "privilege", ipa: "/ˈprɪvəlɪdʒ/", pos: "n.", zh: "特權；榮幸", en: "A special right, advantage, or immunity granted to a particular person.", sentence: "Quality education should be a universal right rather than a privilege." },
+    { word: "embarrass", ipa: "/ɪmˈbærəs/", pos: "v.", zh: "使尷尬；使難堪", en: "To cause someone to feel awkward, self-conscious, or ashamed.", sentence: "He avoided pointing out the error publicly so as not to embarrass his classmate." },
+    { word: "supersede", ipa: "/ˌsuːpəˈsiːd/", pos: "v.", zh: "取代；代替", en: "To take the place of a person or thing previously in authority or use.", sentence: "Digital textbooks may eventually supersede traditional printed editions." },
+    { word: "liaison", ipa: "/liˈeɪzn/", pos: "n.", zh: "聯絡；溝通協調", en: "Communication or cooperation which facilitates a close working relationship.", sentence: "She acts as the main liaison between the student union and school principal." },
+    { word: "manoeuvre", ipa: "/məˈnuːvə(r)/", pos: "n. / v.", zh: "策略；巧妙操作；調動", en: "A movement or series of moves requiring skill and care.", sentence: "Parking in the narrow alley required a careful reversing manoeuvre." },
+    { word: "paradigm", ipa: "/ˈpærədaɪm/", pos: "n.", zh: "典範；範例；思維模式", en: "A typical example or pattern of something; a model.", sentence: "Remote working caused a major paradigm shift in corporate culture." },
+    { word: "fluorescent", ipa: "/flɔːˈresnt/", pos: "adj.", zh: "螢光的；發亮的", en: "Vividly colourful; emitting light via fluorescence.", sentence: "The library is illuminated by energy-saving fluorescent lamps." },
+    { word: "inoculate", ipa: "/ɪˈnɒkjuleɪt/", pos: "v.", zh: "接種疫苗；預防注射", en: "To treat with a vaccine to produce immunity against a disease.", sentence: "Health authorities urged citizens to inoculate themselves before winter." },
+    { word: "millennium", ipa: "/mɪˈleniəm/", pos: "n.", zh: "一千年；千禧年", en: "A period of a thousand years.", sentence: "Archaeologists uncovered artifacts dating back more than a millennium." },
+    { word: "unprecedented", ipa: "/ʌnˈpresɪdentɪd/", pos: "adj.", zh: "史無前例的；空前的", en: "Never done or known before.", sentence: "The charity concert attracted an unprecedented number of student volunteers." },
+    { word: "sustainability", ipa: "/səˌsteɪnəˈbɪləti/", pos: "n.", zh: "可持續發展性", en: "The ability to be maintained at a certain rate or level without depleting resources.", sentence: "Environmental sustainability is a recurring theme in DSE Paper 2 essays." },
+    { word: "susceptibility", ipa: "/səˌseptəˈbɪləti/", pos: "n.", zh: "易受影響性；敏感度", en: "The state or fact of being likely or liable to be influenced or harmed.", sentence: "Lack of sleep increases our susceptibility to seasonal colds." },
+    { word: "counterintuitive", ipa: "/ˌkaʊntərɪnˈtjuːɪtɪv/", pos: "adj.", zh: "違反直覺的", en: "Contrary to intuition or to common-sense expectation.", sentence: "Taking short breaks during study may seem counterintuitive, yet it boosts focus." },
+    { word: "bureaucratic", ipa: "/ˌbjʊərəˈkrætɪk/", pos: "adj.", zh: "官僚作風的；繁文縟節的", en: "Relating to a system of government with complicated administrative procedures.", sentence: "Complex bureaucratic procedures delayed the approval of the youth project." },
+    { word: "philanthropic", ipa: "/ˌfɪlənˈθrɒpɪk/", pos: "adj.", zh: "慈善的；博愛的", en: "Seeking to promote the welfare of others; generous and benevolent.", sentence: "The foundation is known for its philanthropic support of rural schools." },
+    { word: "indispensable", ipa: "/ˌɪndɪˈspensəbl/", pos: "adj.", zh: "不可或缺的；必需的", en: "Absolutely necessary.", sentence: "Critical thinking is an indispensable skill for university studies." },
+    { word: "exhilarate", ipa: "/ɪɡˈzɪləreɪt/", pos: "v.", zh: "使興奮；使振奮", en: "To make someone feel very happy, animated, or elated.", sentence: "Reaching the summit at sunrise never fails to exhilarate hikers." },
+    { word: "maintenance", ipa: "/ˈmeɪntənəns/", pos: "n.", zh: "保養；維修；維持", en: "The process of preserving a condition or situation.", sentence: "Regular maintenance of escalators prevents unexpected breakdowns." },
+    { word: "necessary", ipa: "/ˈnesəsəri/", pos: "adj.", zh: "必要的；必需的", en: "Required to be done, achieved, or present; needed.", sentence: "Proper citations are necessary to avoid plagiarism in academic writing." },
+    { word: "recommend", ipa: "/ˌrekəˈmend/", pos: "v.", zh: "推薦；建議", en: "To put forward someone or something with approval as suitable.", sentence: "Teachers strongly recommend reading English editorials every week." },
+    { word: "guarantee", ipa: "/ˌɡærənˈtiː/", pos: "v. / n.", zh: "保證；擔保", en: "To provide a formal assurance or promise.", sentence: "Diligence cannot guarantee perfection, but it always yields progress." },
+    { word: "dilemma", ipa: "/dɪˈlemə/", pos: "n.", zh: "進退兩難的局面；困境", en: "A situation in which a difficult choice has to be made between two alternatives.", sentence: "Urban planners face the dilemma of balancing development with heritage conservation." },
+    { word: "environment", ipa: "/ɪnˈvaɪrənmənt/", pos: "n.", zh: "環境；周圍狀況", en: "The surroundings or conditions in which a person, animal, or plant lives.", sentence: "Reducing plastic waste helps safeguard our marine environment." },
+    { word: "government", ipa: "/ˈɡʌvənmənt/", pos: "n.", zh: "政府；內閣", en: "The governing body of a nation, state, or community.", sentence: "The government introduced subsidies to promote electric vehicles." },
+    { word: "anonymous", ipa: "/əˈnɒnɪməs/", pos: "adj.", zh: "匿名的；不具名的", en: "Not identified by name; of unknown name.", sentence: "An anonymous donor contributed fifty thousand dollars to the scholarship fund." },
+    { word: "simultaneously", ipa: "/ˌsɪmlˈteɪniəsli/", pos: "adv.", zh: "同時地", en: "At the same time.", sentence: "The interpreter translated the speech simultaneously into Cantonese." },
+    { word: "vulnerability", ipa: "/ˌvʌlnərəˈbɪləti/", pos: "n.", zh: "脆弱性；易受傷害", en: "The quality or state of being exposed to the possibility of being harmed.", sentence: "Cyberattacks expose the vulnerability of outdated hospital networks." },
+    { word: "infrastructure", ipa: "/ˈɪnfrəstrʌktʃə(r)/", pos: "n.", zh: "基礎設施", en: "The basic physical and organizational structures needed for operation.", sentence: "Investment in public transport infrastructure eases commuting pressure." },
+    { word: "controversial", ipa: "/ˌkɒntrəˈvɜːʃl/", pos: "adj.", zh: "有爭議的；引起爭論的", en: "Giving rise or likely to give rise to public disagreement.", sentence: "Artificial intelligence in creative industries remains a controversial topic." },
+    { word: "definitely", ipa: "/ˈdefɪnətli/", pos: "adv.", zh: "肯定地；明確地", en: "Without doubt; clearly.", sentence: "Volunteering at the elderly home was definitely a rewarding experience." },
+    { word: "separate", ipa: "/ˈseprət/", pos: "adj. / v.", zh: "分開的；分離", en: "Forming or viewed as a unit apart or by itself.", sentence: "Please keep recyclable plastics in a separate collection bin." },
+    { word: "occasionally", ipa: "/əˈkeɪʒnəli/", pos: "adv.", zh: "偶爾；間中", en: "At infrequent or irregular intervals; now and then.", sentence: "Even disciplined athletes occasionally allow themselves a cheat meal." },
+    { word: "pronunciation", ipa: "/prəˌnʌnsiˈeɪʃn/", pos: "n.", zh: "發音；讀法", en: "The way in which a word is pronounced.", sentence: "Listening to native broadcasts helps refine your English pronunciation." },
+    { word: "mischievous", ipa: "/ˈmɪstʃɪvəs/", pos: "adj.", zh: "淘氣的；惡作劇的", en: "Causing or showing a fondness for causing trouble in a playful way.", sentence: "The mischievous puppy hid my slippers underneath the sofa." },
+    { word: "acquaintance", ipa: "/əˈkweɪntəns/", pos: "n.", zh: "相識的人；泛泛之交", en: "A person one knows slightly, but who is not a close friend.", sentence: "She bumped into an old school acquaintance at the MTR station." },
+    { word: "fluorescent", ipa: "/flɔːˈresnt/", pos: "adj.", zh: "螢光的；發光的", en: "Vividly colourful; shining brightly.", sentence: "Cyclists wear fluorescent vests to stay visible at night." },
+    { word: "cemetery", ipa: "/ˈsemətri/", pos: "n.", zh: "墓地；公墓", en: "A burial ground; a graveyard.", sentence: "Families visit the hillside cemetery during the Ching Ming Festival." },
+    { word: "discipline", ipa: "/ˈdɪsəplɪn/", pos: "n. / v.", zh: "紀律；自律；學科", en: "The practice of training people to obey rules or a code of behaviour.", sentence: "Self-discipline is crucial when revising independently at home." },
+    { word: "exaggerate", ipa: "/ɪɡˈzædʒəreɪt/", pos: "v.", zh: "誇大；誇張", en: "To represent something as being larger, better, or worse than it really is.", sentence: "Tabloid headlines often exaggerate minor incidents to attract clicks." },
+    { word: "harassment", ipa: "/ˈhærəsmənt/", pos: "n.", zh: "騷擾；困擾", en: "Aggressive pressure or intimidation.", sentence: "The school enforces a zero-tolerance policy against online harassment." },
+    { word: "hygiene", ipa: "/ˈhaɪdʒiːn/", pos: "n.", zh: "衛生；清潔習慣", en: "Conditions or practices conducive to maintaining health and preventing disease.", sentence: "Good personal hygiene reduces the spread of respiratory infections." },
+    { word: "independent", ipa: "/ˌɪndɪˈpendənt/", pos: "adj.", zh: "獨立的；自主的", en: "Free from outside control; not depending on another's authority.", sentence: "Senior secondary students are expected to become independent learners." },
+    { word: "jewelry", ipa: "/ˈdʒuːəlri/", pos: "n.", zh: "珠寶；首飾", en: "Personal ornaments, such as necklaces, rings, or bracelets.", sentence: "The museum exhibition displays antique gold jewelry from the Tang dynasty." },
+    { word: "leisure", ipa: "/ˈleʒə(r)/", pos: "n.", zh: "閒暇；空閒時間", en: "Use of free time for enjoyment.", sentence: "Reading detective novels is her favourite leisure activity." },
+    { word: "library", ipa: "/ˈlaɪbrəri/", pos: "n.", zh: "圖書館", en: "A building or room containing collections of books and periodicals.", sentence: "The public library extends its opening hours during the exam season." },
+    { word: "license", ipa: "/ˈlaɪsns/", pos: "n. / v.", zh: "執照；許可證", en: "A permit from an authority to own or use something.", sentence: "You must pass a road test before obtaining a driving license." },
+    { word: "miniature", ipa: "/ˈmɪnətʃə(r)/", pos: "adj. / n.", zh: "微型的；縮影", en: "Of a much smaller size than normal; a small-scale model.", sentence: "The artist crafted miniature clay models of old Hong Kong tenements." },
+    { word: "noticeable", ipa: "/ˈnəʊtɪsəbl/", pos: "adj.", zh: "顯而易見的；值得注意的", en: "Easily seen or noticed; clear or apparent.", sentence: "There has been a noticeable improvement in his English essay structure." },
+    { word: "playwright", ipa: "/ˈpleɪraɪt/", pos: "n.", zh: "劇作家", en: "A person who writes plays.", sentence: "William Shakespeare remains the most celebrated playwright in English literature." },
+    { word: "possession", ipa: "/pəˈzeʃn/", pos: "n.", zh: "擁有；財產；所有物", en: "The state of having, owning, or controlling something.", sentence: "Minimalism encourages people to value experiences over material possession." },
+    { word: "precede", ipa: "/prɪˈsiːd/", pos: "v.", zh: "在……之前發生；先於", en: "To come before something in time, order, or position.", sentence: "A brief safety briefing will precede the laboratory experiment." },
+    { word: "principal", ipa: "/ˈprɪnsəpl/", pos: "n. / adj.", zh: "校長；主要的", en: "The head of a school; first in order of importance.", sentence: "The principal congratulated the debate team on winning the championship." },
+    { word: "principle", ipa: "/ˈprɪnsəpl/", pos: "n.", zh: "原則；原理；準則", en: "A fundamental truth or proposition that serves as the foundation for belief.", sentence: "Honesty is a core moral principle that guides every decision she makes." },
+    { word: "receive", ipa: "/rɪˈsiːv/", pos: "v.", zh: "收到；接待", en: "To be given, presented with, or paid something.", sentence: "Candidates will receive their DSE results in mid-July." },
+    { word: "relevant", ipa: "/ˈreləvənt/", pos: "adj.", zh: "相關的；切題的", en: "Closely connected or appropriate to what is being done or considered.", sentence: "Ensure every supporting example in your essay is directly relevant to the prompt." },
+    { word: "restaurant", ipa: "/ˈrestrɒnt/", pos: "n.", zh: "餐廳；飯店", en: "A place where people pay to sit and eat meals.", sentence: "The Michelin-starred restaurant requires reservations weeks in advance." },
+    { word: "schedule", ipa: "/ˈʃedjuːl/", pos: "n. / v.", zh: "時間表；日程安排", en: "A plan for carrying out a process or procedure, giving lists of intended times.", sentence: "Sticking to a realistic revision schedule keeps exam stress manageable." },
+    { word: "sergeant", ipa: "/ˈsɑːdʒənt/", pos: "n.", zh: "警佐；中士", en: "A rank of non-commissioned officer in the army or police.", sentence: "The police sergeant coordinated the crowd control operation." },
+    { word: "sincerely", ipa: "/sɪnˈsɪəli/", pos: "adv.", zh: "真誠地；謹上（信末敬語）", en: "In a sincere or genuine way.", sentence: "Use 'Yours sincerely' when you know the recipient's surname in a formal letter." },
+    { word: "threshold", ipa: "/ˈθreʃhəʊld/", pos: "n.", zh: "門檻；臨界點；開端", en: "The magnitude or intensity that must be exceeded for a certain reaction.", sentence: "Lowering the noise threshold makes the library much more peaceful." },
+    { word: "tomorrow", ipa: "/təˈmɒrəʊ/", pos: "n. / adv.", zh: "明天；明日", en: "On the day after today.", sentence: "Don't put off until tomorrow what you can revise today." },
+    { word: "twelfth", ipa: "/twelfθ/", pos: "num. / adj.", zh: "第十二", en: "Constituting number twelve in a sequence.", sentence: "December marks the twelfth month of the Gregorian calendar." },
+    { word: "tyranny", ipa: "/ˈtɪrəni/", pos: "n.", zh: "暴政；專制統治", en: "Cruel and oppressive government or rule.", sentence: "History lessons examine how citizens resisted tyranny across centuries." },
+    { word: "vacuum", ipa: "/ˈvækjuəm/", pos: "n. / v.", zh: "真空；吸塵", en: "A space entirely devoid of matter.", sentence: "Sound waves cannot travel through a complete vacuum." },
+    { word: "weather", ipa: "/ˈweðə(r)/", pos: "n.", zh: "天氣；氣象", en: "The state of the atmosphere at a particular place and time.", sentence: "Unpredictable typhoon weather disrupted ferry services across Victoria Harbour." },
+    { word: "weird", ipa: "/wɪəd/", pos: "adj.", zh: "怪異的；奇特的", en: "Suggesting something supernatural; uncanny or bizarre.", sentence: "It felt weird walking through the empty school corridor during summer break." },
+    { word: "yacht", ipa: "/jɒt/", pos: "n.", zh: "遊艇；帆船", en: "A medium-sized sailboat equipped for cruising or racing.", sentence: "A white yacht glided smoothly across Sai Kung waters." },
+    { word: "zealous", ipa: "/ˈzeləs/", pos: "adj.", zh: "熱心的；狂熱的", en: "Having or showing zeal; fervently enthusiastic.", sentence: "The zealous environmental club members organized a beach cleanup." },
+    { word: "aesthetic", ipa: "/iːsˈθetɪk/", pos: "adj. / n.", zh: "美學的；審美的", en: "Concerned with beauty or the appreciation of beauty.", sentence: "The new art museum blends modern glass with traditional aesthetic elements." },
+    { word: "alleviate", ipa: "/əˈliːvieɪt/", pos: "v.", zh: "緩和；減輕（痛苦或壓力）", en: "To make suffering, deficiency, or a problem less severe.", sentence: "Mindfulness exercises can help alleviate pre-exam anxiety." },
+    { word: "arbitrary", ipa: "/ˈɑːbɪtrəri/", pos: "adj.", zh: "任意的；武斷的", en: "Based on random choice or personal whim, rather than any reason.", sentence: "Grading criteria should be transparent rather than arbitrary." },
+    { word: "authentic", ipa: "/ɔːˈθentɪk/", pos: "adj.", zh: "真實的；正宗的", en: "Of undisputed origin and not a copy; genuine.", sentence: "Travellers enjoy sampling authentic dim sum in traditional teahouses." },
+    { word: "benevolent", ipa: "/bəˈnevələnt/", pos: "adj.", zh: "仁慈的；善心的", en: "Well meaning and kindly.", sentence: "The benevolent mentor guided junior students through their transition." },
+    { word: "catastrophe", ipa: "/kəˈtæstrəfi/", pos: "n.", zh: "大災難；浩劫", en: "An event causing great and usually sudden damage or suffering.", sentence: "Urgent global action is needed to avert an ecological catastrophe." },
+    { word: "chronological", ipa: "/ˌkrɒnəˈlɒdʒɪkl/", pos: "adj.", zh: "按時間順序的", en: "Arranged in the order of time.", sentence: "Arrange the historical events in strict chronological order." },
+    { word: "collaborate", ipa: "/kəˈlæbəreɪt/", pos: "v.", zh: "合作；協作", en: "To work jointly on an activity or project.", sentence: "Students from different classes will collaborate on the STEM showcase." },
+    { word: "compassionate", ipa: "/kəmˈpæʃənət/", pos: "adj.", zh: "有同情心的；慈悲的", en: "Feeling or showing sympathy and concern for others.", sentence: "A compassionate society cares for its elderly and vulnerable members." },
+    { word: "comprehensive", ipa: "/ˌkɒmprɪˈhensɪv/", pos: "adj.", zh: "全面的；詳盡的", en: "Complete and including everything that is necessary.", sentence: "The report provides a comprehensive analysis of youth mental health." },
+    { word: "compromise", ipa: "/ˈkɒmprəmaɪz/", pos: "n. / v.", zh: "妥協；折衷方案", en: "An agreement or settlement of a dispute reached by each side making concessions.", sentence: "Both parties reached a fair compromise after hours of negotiation." },
+    { word: "condemn", ipa: "/kənˈdem/", pos: "v.", zh: "譴責；判刑", en: "To express complete disapproval of, typically in public.", sentence: "Consumer groups strongly condemn deceptive online marketing tactics." },
+    { word: "consequence", ipa: "/ˈkɒnsɪkwəns/", pos: "n.", zh: "後果；結果", en: "A result or effect of an action or condition.", sentence: "Rising sea levels are a direct consequence of global warming." },
+    { word: "contemporary", ipa: "/kənˈtemprəri/", pos: "adj. / n.", zh: "當代的；同時代的", en: "Living or occurring at the same time; belonging to the present.", sentence: "Contemporary art often challenges conventional ideas of beauty." },
+    { word: "credible", ipa: "/ˈkredəbl/", pos: "adj.", zh: "可信的；可靠的", en: "Able to be believed; convincing.", sentence: "Always verify whether an online news source is credible before sharing." },
+    { word: "curriculum", ipa: "/kəˈrɪkjələm/", pos: "n.", zh: "課程；全部課程", en: "The subjects comprising a course of study in a school or college.", sentence: "Coding and data literacy have been integrated into the school curriculum." },
+    { word: "cynical", ipa: "/ˈsɪnɪkl/", pos: "adj.", zh: "憤世嫉俗的；冷嘲熱諷的", en: "Believing that people are motivated purely by self-interest.", sentence: "Constant exposure to fake news can make readers overly cynical." },
+    { word: "deteriorate", ipa: "/dɪˈtɪəriəreɪt/", pos: "v.", zh: "惡化；變壞", en: "To become progressively worse.", sentence: "Air quality tends to deteriorate when wind speeds remain low." },
+    { word: "discriminate", ipa: "/dɪˈskrɪmɪneɪt/", pos: "v.", zh: "歧視；區分", en: "To make an unjust distinction in the treatment of different categories of people.", sentence: "Employers must not discriminate against applicants based on gender or age." },
+    { word: "eloquent", ipa: "/ˈeləkwənt/", pos: "adj.", zh: "雄辯的；有說服力的", en: "Fluent or persuasive in speaking or writing.", sentence: "Her eloquent speech moved the entire audience to applause." },
+    { word: "empathy", ipa: "/ˈempəθi/", pos: "n.", zh: "同理心；共情能力", en: "The ability to understand and share the feelings of another.", sentence: "Reading literature nurtures empathy for people from diverse backgrounds." },
+    { word: "enthusiastic", ipa: "/ɪnˌθjuːziˈæstɪk/", pos: "adj.", zh: "熱情的；滿腔熱忱的", en: "Having or showing intense and eager enjoyment, interest, or approval.", sentence: "The audience gave an enthusiastic response to the student orchestra." },
+    { word: "ephemeral", ipa: "/ɪˈfemərəl/", pos: "adj.", zh: "短暫的；朝生暮死的", en: "Lasting for a very short time.", sentence: "Social media trends are often ephemeral, fading within days." },
+    { word: "equilibrium", ipa: "/ˌiːkwɪˈlɪbriəm/", pos: "n.", zh: "平衡；均衡狀態", en: "A state in which opposing forces or influences are balanced.", sentence: "Deforestation disrupts the delicate ecological equilibrium of rainforests." },
+    { word: "erroneous", ipa: "/ɪˈrəʊniəs/", pos: "adj.", zh: "錯誤的；不正確的", en: "Wrong; incorrect.", sentence: "The article corrected several erroneous assumptions about renewable energy." },
+    { word: "fluorescent", ipa: "/flɔːˈresnt/", pos: "adj.", zh: "螢光的；發亮的", en: "Vividly colourful; shining brightly.", sentence: "Highlight key vocabulary using a fluorescent marker." },
+    { word: "formidable", ipa: "/ˈfɔːmɪdəbl/", pos: "adj.", zh: "令人敬畏的；艱巨的", en: "Inspiring fear or respect through being impressively large, powerful, or capable.", sentence: "Mastering academic English vocabulary is a rewarding yet formidable task." },
+    { word: "hypocrisy", ipa: "/hɪˈpɒkrəsi/", pos: "n.", zh: "偽善；口是心非", en: "The practice of claiming to have moral standards to which one's own behaviour does not conform.", sentence: "Critics accused the company of hypocrisy for polluting while claiming to be green." },
+    { word: "inevitable", ipa: "/ɪnˈevɪtəbl/", pos: "adj.", zh: "不可避免的；必然的", en: "Certain to happen; unavoidable.", sentence: "Technological automation is an inevitable trend in modern manufacturing." },
+    { word: "legitimate", ipa: "/lɪˈdʒɪtɪmət/", pos: "adj.", zh: "合法的；正當合理的", en: "Conforming to the law or to rules; able to be defended with logic.", sentence: "Residents raised legitimate concerns about late-night construction noise." },
+    { word: "magnificent", ipa: "/mæɡˈnɪfɪsnt/", pos: "adj.", zh: "壯麗的；宏偉的", en: "Impressively beautiful, elaborate, or extravagant.", sentence: "Victoria Peak offers a magnificent panoramic view of Hong Kong." },
+    { word: "nostalgia", ipa: "/nɒˈstældʒə/", pos: "n.", zh: "懷舊；思鄉之情", en: "A sentimental longing or wistful affection for the past.", sentence: "Old neon signs evoke a strong sense of nostalgia among locals." },
+    { word: "optimistic", ipa: "/ˌɒptɪˈmɪstɪk/", pos: "adj.", zh: "樂觀的；抱有希望的", en: "Hopeful and confident about the future.", sentence: "Despite fierce competition, she remains optimistic about her university interview." },
+    { word: "perpetual", ipa: "/pəˈpetʃuəl/", pos: "adj.", zh: "永久的；無休止的", en: "Never ending or changing; occurring repeatedly.", sentence: "Constant notifications leave many teenagers in a state of perpetual distraction." },
+    { word: "pragmatic", ipa: "/præɡˈmætɪk/", pos: "adj.", zh: "務實的；實用主義的", en: "Dealing with things sensibly and realistically.", sentence: "The committee adopted a pragmatic approach to solving the budget deficit." },
+    { word: "resilient", ipa: "/rɪˈzɪliənt/", pos: "adj.", zh: "有韌性的；能迅速恢復的", en: "Able to withstand or recover quickly from difficult conditions.", sentence: "Resilient students view setbacks as opportunities to refine their study methods." },
+    { word: "scrutinize", ipa: "/ˈskruːtənaɪz/", pos: "v.", zh: "仔細審查；細察", en: "To examine or inspect closely and thoroughly.", sentence: "Examiners scrutinize every essay for grammatical accuracy and coherence." },
+    { word: "spontaneous", ipa: "/spɒnˈteɪniəs/", pos: "adj.", zh: "自發的；自然流露的", en: "Performed or occurring as a result of a sudden inner impulse.", sentence: "The comedian's witty remark sparked spontaneous laughter across the hall." },
+    { word: "tedious", ipa: "/ˈtiːdiəs/", pos: "adj.", zh: "冗長乏味的；沉悶的", en: "Too long, slow, or dull; tiresome or monotonous.", sentence: "Manually checking hundreds of spreadsheets can be a tedious task." },
+    { word: "tentative", ipa: "/ˈtentətɪv/", pos: "adj.", zh: "暫定的；試探性的", en: "Not certain or fixed; provisional.", sentence: "We have set a tentative date for the inter-class debate final." },
+    { word: "unanimous", ipa: "/juˈnænɪməs/", pos: "adj.", zh: "全體一致的；無異議的", en: "Fully in agreement.", sentence: "The jury reached a unanimous verdict after deliberating for three hours." }
+  ];
+
+  // Expanded academic word pool for Online Dictionary Infinite Mode
+  const ONLINE_DICTIONARY_POOL = [
+    "aberration", "abstain", "accolade", "acerbic", "acumen", "admonish", "advocate", "affluent",
+    "altruism", "amalgamate", "anachronism", "analogy", "animosity", "anomaly", "antithesis", "apathy",
+    "appease", "arbitrary", "arduous", "articulate", "ascertain", "assiduous", "astute", "audacious",
+    "auspicious", "avarice", "belligerent", "benign", "brevity", "cacophony", "candid", "capricious",
+    "catalyst", "caustic", "censure", "circumspect", "clairvoyant", "clemency", "coalesce", "cogent",
+    "coherent", "complacent", "concise", "condescending", "conducive", "conflagration", "conundrum",
+    "copious", "corroborate", "credulous", "cryptic", "culminate", "cursory", "dearth", "debilitate",
+    "decorum", "deference", "deleterious", "delineate", "demagogue", "denounce", "depravity", "deride",
+    "despondent", "destitute", "detrimental", "devious", "didactic", "diffident", "diligent", "diminish",
+    "discerning", "disdain", "disparage", "disparity", "disseminate", "dissent", "divergent", "docile",
+    "dogmatic", "dubious", "eclectic", "efficacy", "egregious", "elicit", "elucidate", "emulate",
+    "enervate", "engender", "enigma", "enmity", "epiphany", "equanimity", "equivocal", "erudite",
+    "esoteric", "euphemism", "evanescent", "exculpate", "exemplary", "exhaustive", "exonerate", "expedite",
+    "explicit", "extol", "extraneous", "extrapolate", "facetious", "fallacious", "fastidious", "feasible",
+    "felicitous", "fervent", "flagrant", "fluctuate", "fortuitous", "frivolous", "frugal", "furtive",
+    "garrulous", "gregarious", "guile", "gullible", "hackneyed", "harbinger", "hedonist", "hegemony",
+    "heresy", "homogeneous", "hyperbole", "iconoclast", "ignominious", "immutable", "impartial", "impeccable",
+    "impede", "imperative", "impervious", "impetuous", "implacable", "implicit", "inadvertent", "incessant",
+    "incisive", "incongruous", "incorrigible", "indefatigable", "indigenous", "indignant", "indolent", "ineffable",
+    "inexorable", "ingenuous", "inherent", "innocuous", "insatiable", "insidious", "insipid", "instigate",
+    "insular", "intransigent", "intrepid", "inundate", "invective", "irascible", "itinerant", "juxtapose",
+    "labyrinth", "laconic", "lament", "languid", "laudable", "lethargic", "lucid", "ludicrous",
+    "magnanimous", "malevolent", "malleable", "mendacious", "mercurial", "metamorphosis", "misanthrope", "mitigate",
+    "mollify", "morose", "mundane", "munificent", "nefarious", "negligent", "neophyte", "nonchalant",
+    "notorious", "novice", "nuance", "obdurate", "obfuscate", "oblivious", "obscure", "obsequious",
+    "obstinate", "ominous", "onerous", "opaque", "ostentatious", "ostracize", "panacea", "paradox",
+    "paragon", "parochial", "parsimonious", "partisan", "paucity", "pedantic", "penchant", "penury",
+    "perfunctory", "peripheral", "pernicious", "perspicacious", "pertinent", "pervasive", "petulant", "placate",
+    "platitude", "plausible", "plethora", "poignant", "polarize", "polemic", "portent", "precarious",
+    "precocious", "predilection", "preeminent", "preposterous", "presumptuous", "prevalent", "proclivity", "prodigal",
+    "profound", "profuse", "proliferate", "prolific", "propensity", "propitious", "prosaic", "provincial",
+    "prudent", "pugnacious", "punctilious", "quandary", "querulous", "quixotic", "rancor", "rebuke",
+    "recalcitrant", "recluse", "rectify", "redundant", "refute", "relegate", "relinquish", "remedial",
+    "remorse", "renounce", "reprehensible", "reproach", "repudiate", "rescind", "reticent", "reverence",
+    "rhetoric", "rigorous", "rudimentary", "sagacious", "salient", "sanctimonious", "sanguine", "sardonic",
+    "scrupulous", "secular", "sedentary", "serendipity", "servile", "skeptical", "solicitous", "somber",
+    "sophistry", "specious", "sporadic", "spurious", "squander", "stagnant", "stoic", "stringent",
+    "stupefy", "subjugate", "sublime", "subsequent", "substantiate", "subversive", "succinct", "superfluous",
+    "surreptitious", "sycophant", "taciturn", "tangential", "tangible", "temperate", "tenacious", "tenuous",
+    "tirade", "torpid", "tractable", "transient", "trepidation", "truculent", "ubiquitous", "unequivocal",
+    "usurp", "utilitarian", "vacillate", "venerate", "veracity", "verbose", "viable", "vicarious",
+    "vilify", "vindicate", "virtuoso", "virulent", "vociferous", "volatile", "whimsical", "zealot"
+  ];
+
+  // ===========================================================================
+  // 2. APPLICATION STATE & PERSISTENCE (localStorage)
+  // ===========================================================================
+  const STORAGE_KEYS = {
+    MISTAKES: 'dse_ios27_mistakes_v1',
+    CUSTOM: 'dse_ios27_custom_v1',
+    SETTINGS: 'dse_ios27_settings_v1'
+  };
+
+  let appState = {
+    activeTab: 'practice',
+    practiceMode: 'dse', // 'dse' | 'online' | 'mistakes' | 'custom' | 'single'
+    dseQueue: [],
+    onlineQueue: [],
+    currentWord: null,
+    isAnswered: false,
+    hintStep: 0, // 0: none, 1: letter count, 2: first+last letters, 3: IPA + syllables
+    streak: 0,
+    totalAttempted: 0,
+    totalCorrect: 0,
+    mistakes: [],
+    customWords: [],
+    selectedDetailWord: null,
+    settings: {
+      accent: 'en-GB',
+      voiceURI: '',
+      speed: 1.0,
+      autoSpeak: true,
+      soundFx: true,
+      theme: 'auto',
+      reduceTransparency: false,
+      highContrast: false
+    },
+    voices: []
+  };
+
+  function loadPersistedState() {
+    try {
+      const savedMistakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.MISTAKES) || '[]');
+      if (Array.isArray(savedMistakes)) appState.mistakes = savedMistakes;
+
+      const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM) || '';
+      document.getElementById('customListTextarea').value = savedCustom;
+      appState.customWords = parseCustomLines(savedCustom);
+
+      const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+      appState.settings = { ...appState.settings, ...savedSettings };
+    } catch (e) {
+      // Fallback safely if localStorage blocked
+    }
+  }
+
+  function persistMistakes() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify(appState.mistakes));
+    } catch (e) {}
+    updateMistakesUI();
+  }
+
+  function persistSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+    } catch (e) {}
+  }
+
+  // ===========================================================================
+  // 3. LIQUID GLASS 2.0 .interactive() POINTER-TRACKING ENGINE
+  // ===========================================================================
+  function initGlassInteractiveTracking() {
+    document.addEventListener('pointermove', (e) => {
+      const target = e.target.closest('.glass-interactive');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      target.style.setProperty('--pointer-x', `${x.toFixed(1)}%`);
+      target.style.setProperty('--pointer-y', `${y.toFixed(1)}%`);
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.glass-interactive');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      target.style.setProperty('--pointer-x', `${x.toFixed(1)}%`);
+      target.style.setProperty('--pointer-y', `${y.toFixed(1)}%`);
+    }, { passive: true });
+  }
+
+  // ===========================================================================
+  // 4. TEXT-TO-SPEECH (TTS) & NATIVE HAPTIC / AUDIO FEEDBACK
+  // ===========================================================================
+  function initSpeechVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const populate = () => {
+      const allVoices = window.speechSynthesis.getVoices();
+      appState.voices = allVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
+      const select = document.getElementById('settingVoiceSelect');
+      const currentVal = appState.settings.voiceURI;
+      select.innerHTML = `<option value="">系統預設最佳語音</option>` +
+        appState.voices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === currentVal ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
+    };
+    populate();
+    window.speechSynthesis.onvoiceschanged = populate;
+  }
+
+  function resolveVoice() {
+    if (!appState.voices.length) return null;
+    if (appState.settings.voiceURI) {
+      const exactUser = appState.voices.find(v => v.voiceURI === appState.settings.voiceURI);
+      if (exactUser) return exactUser;
+    }
+    const targetLang = appState.settings.accent.toLowerCase();
+    const localeMatches = appState.voices.filter(v => v.lang.toLowerCase().replace('_', '-') === targetLang);
+    const preferred = ['Daniel', 'Serena', 'Samantha', 'Google', 'Natural', 'Microsoft', 'Arthur', 'Martha'];
+    for (const kw of preferred) {
+      const match = localeMatches.find(v => v.name.includes(kw));
+      if (match) return match;
+    }
+    return localeMatches[0] || appState.voices[0];
+  }
+
+  function speakText(text, isWordBtn = false) {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = appState.settings.accent;
+    utter.rate = parseFloat(appState.settings.speed) || 1.0;
+    const voice = resolveVoice();
+    if (voice) utter.voice = voice;
+
+    const wordBtn = document.getElementById('btnSpeakWord');
+    if (isWordBtn) wordBtn.classList.add('speaking');
+
+    utter.onend = () => wordBtn.classList.remove('speaking');
+    utter.onerror = () => wordBtn.classList.remove('speaking');
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakWord() {
+    if (!appState.currentWord) return;
+    speakText(appState.currentWord.word, true);
+    document.getElementById('spellingInput').focus();
+  }
+
+  function speakSentence() {
+    if (!appState.currentWord) return;
+    const text = appState.currentWord.sentence || appState.currentWord.word;
+    speakText(text, false);
+    document.getElementById('spellingInput').focus();
+  }
+
+  function playSystemFeedbackSound(isSuccess) {
+    if (!appState.settings.soundFx) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+
+      if (isSuccess) {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(659.25, now); // E5
+        osc.frequency.setValueAtTime(987.77, now + 0.08); // B5
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.2);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+    } catch (e) {}
+  }
+
+  // ===========================================================================
+  // 5. INFINITE WORD QUEUE & ONLINE DICTIONARY API ENGINE
+  // ===========================================================================
+  function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function refillDseQueue() {
+    appState.dseQueue = shuffle(DSE_WORD_BANK);
+  }
+
+  function refillOnlineQueue() {
+    appState.onlineQueue = shuffle(ONLINE_DICTIONARY_POOL);
+  }
+
+  async function fetchOnlineWordEntry() {
+    const loadingTag = document.getElementById('onlineLoadingTag');
+    loadingTag.classList.remove('hidden');
+
+    // Try up to 4 candidate words from our expansive academic pool
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (appState.onlineQueue.length === 0) refillOnlineQueue();
+      const candidate = appState.onlineQueue.pop();
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(candidate)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) continue;
+        const data = await res.json();
+        const entry = data[0];
+        if (!entry || !entry.meanings || !entry.meanings.length) continue;
+
+        const meaningObj = entry.meanings[0];
+        const defObj = meaningObj.definitions[0];
+        const ipa = entry.phonetic || (entry.phonetics && entry.phonetics.find(p => p.text)?.text) || '';
+
+        // Check if word also exists in our local bank for bonus Chinese translation
+        const localMatch = DSE_WORD_BANK.find(w => w.word.toLowerCase() === candidate.toLowerCase());
+
+        loadingTag.classList.add('hidden');
+        return {
+          word: entry.word,
+          ipa: ipa,
+          pos: meaningObj.partOfSpeech ? `${meaningObj.partOfSpeech}.` : '',
+          zh: localMatch ? localMatch.zh : '🌐 線上詞典高階詞彙（請參閱英文釋義與例句）',
+          en: defObj.definition || 'Academic English vocabulary.',
+          sentence: defObj.example || `Try to use the word "${entry.word}" accurately in an academic context.`
+        };
+      } catch (err) {
+        // Continue to next candidate or fallback
+      }
+    }
+
+    // Graceful offline fallback to DSE built-in bank
+    loadingTag.classList.add('hidden');
+    if (appState.dseQueue.length === 0) refillDseQueue();
+    return appState.dseQueue.pop();
+  }
+
+  async function loadNextQuestion(specificWordObj = null) {
+    appState.isAnswered = false;
+    appState.hintStep = 0;
+
+    // Reset UI states
+    document.getElementById('resultSection').classList.add('hidden');
+    document.getElementById('preAnswerActions').classList.remove('hidden');
+    document.getElementById('hintRevealRow').classList.add('hidden');
+    document.getElementById('hintStepBadge').textContent = '0/3';
+    document.getElementById('hintActionLabel').textContent = '漸進式提示（字母數 / 首尾字母 / 音標）';
+
+    const inputEl = document.getElementById('spellingInput');
+    inputEl.value = '';
+    inputEl.disabled = false;
+
+    let nextWord = specificWordObj;
+
+    if (!nextWord) {
+      if (appState.practiceMode === 'online') {
+        nextWord = await fetchOnlineWordEntry();
+      } else if (appState.practiceMode === 'mistakes') {
+        if (appState.mistakes.length === 0) {
+          selectPracticeMode('dse');
+          return;
+        }
+        const idx = Math.floor(Math.random() * appState.mistakes.length);
+        nextWord = appState.mistakes[idx];
+      } else if (appState.practiceMode === 'custom') {
+        if (appState.customWords.length === 0) {
+          selectPracticeMode('dse');
+          return;
+        }
+        const idx = Math.floor(Math.random() * appState.customWords.length);
+        nextWord = appState.customWords[idx];
+      } else {
+        // Default: Infinite DSE Lv4-5** non-repeating queue
+        if (appState.dseQueue.length === 0) refillDseQueue();
+        nextWord = appState.dseQueue.pop();
+      }
+    }
+
+    appState.currentWord = nextWord;
+    renderCurrentPrompt();
+
+    setTimeout(() => inputEl.focus(), 60);
+    if (appState.settings.autoSpeak) {
+      setTimeout(() => speakWord(), 240);
+    }
+  }
+
+  function renderCurrentPrompt() {
+    const w = appState.currentWord;
+    if (!w) return;
+
+    document.getElementById('wordPosLabel').textContent = w.pos || 'vocab.';
+    document.getElementById('promptMeaningZh').textContent = w.zh || '自訂默書詞彙';
+    document.getElementById('promptMeaningEn').textContent = w.en || 'Listen carefully and spell the target word.';
+
+    const sentenceRow = document.getElementById('promptSentenceRow');
+    if (w.sentence) {
+      sentenceRow.classList.remove('hidden');
+      const regex = new RegExp(`\\b${escapeRegExp(w.word)}\\b`, 'gi');
+      document.getElementById('promptSentenceText').textContent = w.sentence.replace(regex, '_______');
+    } else {
+      sentenceRow.classList.add('hidden');
+    }
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // ===========================================================================
+  // 6. PROGRESSIVE HINTS & SPELLING EVALUATION (CHARACTER DIFF)
+  // ===========================================================================
+  function cycleProgressiveHint() {
+    if (!appState.currentWord || appState.isAnswered) return;
+    appState.hintStep = (appState.hintStep % 3) + 1;
+
+    const w = appState.currentWord;
+    const cleanWord = w.word.trim();
+    const revealRow = document.getElementById('hintRevealRow');
+    const revealText = document.getElementById('hintRevealText');
+    revealRow.classList.remove('hidden');
+    document.getElementById('hintStepBadge').textContent = `${appState.hintStep}/3`;
+
+    if (appState.hintStep === 1) {
+      const underscores = cleanWord.split('').map(c => (c === ' ' || c === '-') ? c : '_').join(' ');
+      revealText.textContent = `${underscores} (${cleanWord.length} 字母)`;
+    } else if (appState.hintStep === 2) {
+      const masked = cleanWord.split('').map((c, idx) => {
+        if (idx === 0 || idx === cleanWord.length - 1 || c === ' ' || c === '-') return c;
+        return '_';
+      }).join(' ');
+      revealText.textContent = masked;
+    } else {
+      revealText.textContent = w.ipa ? `音標：${w.ipa}` : `提示：開首為 "${cleanWord.slice(0, 2)}..."`;
+    }
+
+    document.getElementById('spellingInput').focus();
+  }
+
+  function submitSpelling(e) {
+    if (e) e.preventDefault();
+    if (appState.isAnswered) {
+      loadNextQuestion();
+      return;
+    }
+
+    const inputEl = document.getElementById('spellingInput');
+    const userVal = inputEl.value.trim();
+    if (!userVal) {
+      speakWord();
+      return;
+    }
+
+    evaluateAnswer(userVal);
+  }
+
+  function skipCurrentWord() {
+    if (appState.isAnswered) return;
+    evaluateAnswer('');
+  }
+
+  function evaluateAnswer(userRaw) {
+    appState.isAnswered = true;
+    const w = appState.currentWord;
+    const target = w.word.trim();
+    const isCorrect = userRaw.toLowerCase() === target.toLowerCase();
+
+    appState.totalAttempted++;
+    if (isCorrect) {
+      appState.totalCorrect++;
+      appState.streak++;
+      playSystemFeedbackSound(true);
+    } else {
+      appState.streak = 0;
+      playSystemFeedbackSound(false);
+      recordMistakeWord(w);
+    }
+
+    // Update live stats
+    const acc = Math.round((appState.totalCorrect / appState.totalAttempted) * 100);
+    document.getElementById('streakValue').textContent = `${appState.streak} 連勝`;
+    document.getElementById('sessionProgressText').textContent = `已練 ${appState.totalAttempted} 題 · 準確率 ${acc}%`;
+
+    // Lock input & swap buttons
+    const inputEl = document.getElementById('spellingInput');
+    inputEl.disabled = true;
+    document.getElementById('preAnswerActions').classList.add('hidden');
+
+    // Populate Result Card
+    const resultSec = document.getElementById('resultSection');
+    resultSec.classList.remove('hidden');
+
+    document.getElementById('resultIpaLabel').textContent = w.ipa || '';
+    document.getElementById('resultStatusIcon').textContent = isCorrect ? '✅' : '❌';
+    document.getElementById('resultStatusTitle').textContent = isCorrect ? '完全正確！' : '串法有誤，對比以下字母差異';
+    document.getElementById('resultStatusTitle').style.color = isCorrect ? 'var(--system-green)' : 'var(--system-red)';
+    document.getElementById('resultStatusSub').textContent = isCorrect
+      ? (appState.streak >= 3 ? `太強了！已連續答對 ${appState.streak} 題` : '拼寫準確無誤')
+      : '已自動收錄至「錯題本」以便日後重溫';
+
+    renderDiffChips(userRaw, target, isCorrect);
+
+    const sentenceEl = document.getElementById('resultFullSentence');
+    if (w.sentence) {
+      const regex = new RegExp(`\\b(${escapeRegExp(target)})\\b`, 'gi');
+      sentenceEl.innerHTML = w.sentence.replace(regex, '<strong style="color:var(--system-blue);">$1</strong>');
+    } else {
+      sentenceEl.textContent = target;
+    }
+
+    document.getElementById('btnNextQuestion').focus();
+  }
+
+  function renderDiffChips(userStr, targetStr, isCorrect) {
+    const userContainer = document.getElementById('diffUserLetters');
+    const targetContainer = document.getElementById('diffTargetLetters');
+    const diffUserRow = document.getElementById('diffUserRow');
+
+    userContainer.innerHTML = '';
+    targetContainer.innerHTML = '';
+
+    if (isCorrect) {
+      diffUserRow.classList.add('hidden');
+    } else {
+      diffUserRow.classList.remove('hidden');
+      if (!userStr) {
+        userContainer.innerHTML = `<span style="font:var(--type-footnote); color:var(--secondary-label);">（已跳過此題）</span>`;
+      } else {
+        const maxLen = Math.max(userStr.length, targetStr.length);
+        for (let i = 0; i < maxLen; i++) {
+          const uCh = userStr[i] || '';
+          const tCh = targetStr[i] || '';
+          const span = document.createElement('span');
+          if (!uCh) {
+            span.className = 'diff-char missing';
+            span.textContent = '·';
+          } else if (uCh.toLowerCase() === tCh.toLowerCase()) {
+            span.className = 'diff-char match';
+            span.textContent = uCh;
+          } else {
+            span.className = 'diff-char wrong';
+            span.textContent = uCh;
+          }
+          userContainer.appendChild(span);
+        }
+      }
+    }
+
+    for (let i = 0; i < targetStr.length; i++) {
+      const tCh = targetStr[i];
+      const uCh = userStr[i] || '';
+      const span = document.createElement('span');
+      span.textContent = tCh;
+      span.className = (!isCorrect && uCh.toLowerCase() !== tCh.toLowerCase()) ? 'diff-char missing' : 'diff-char neutral';
+      targetContainer.appendChild(span);
+    }
+  }
+
+  // ===========================================================================
+  // 7. WORD BANK, SEARCHABLE FILTER & DETAIL SHEET
+  // ===========================================================================
+  function renderWordBank(filterQuery = '') {
+    const listEl = document.getElementById('wordBankList');
+    const q = filterQuery.trim().toLowerCase();
+
+    const filtered = DSE_WORD_BANK.filter(item =>
+      item.word.toLowerCase().includes(q) ||
+      item.zh.toLowerCase().includes(q) ||
+      item.en.toLowerCase().includes(q)
+    );
+
+    document.getElementById('bankCountBadge').textContent = `${filtered.length} 字`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="grouped-row" style="justify-content:center; color:var(--secondary-label); padding:28px;">找不到符合「${escapeHtml(filterQuery)}」的生字</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((item) => `
+      <div class="grouped-row tappable" onclick="openWordDetail('${escapeHtml(item.word)}')">
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:baseline; gap:8px;">
+            <span style="font:var(--type-headline); font-family:var(--font-mono);">${escapeHtml(item.word)}</span>
+            <span style="font:var(--type-caption1); color:var(--system-blue); font-family:var(--font-mono);">${escapeHtml(item.pos)}</span>
+          </div>
+          <div style="font:var(--type-subheadline); color:var(--secondary-label); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ${escapeHtml(item.zh)}
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button class="btn-glass glass-interactive" style="min-height:34px; width:34px; padding:0;" onclick="event.stopPropagation(); speakText('${escapeHtml(item.word)}', false)" aria-label="朗讀 ${escapeHtml(item.word)}">
+            🔊
+          </button>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tertiary-label)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function handleWordSearch(val) {
+    document.getElementById('clearSearchBtn').classList.toggle('hidden', val.length === 0);
+    renderWordBank(val);
+  }
+
+  function clearWordSearch() {
+    const input = document.getElementById('wordSearchInput');
+    input.value = '';
+    handleWordSearch('');
+    input.focus();
+  }
+
+  function openWordDetail(wordStr) {
+    const found = DSE_WORD_BANK.find(w => w.word === wordStr) || appState.mistakes.find(w => w.word === wordStr);
+    if (!found) return;
+    appState.selectedDetailWord = found;
+
+    document.getElementById('detailWordTitle').textContent = found.word;
+    document.getElementById('detailWordPos').textContent = found.pos || 'vocab.';
+    document.getElementById('detailWordIpa').textContent = found.ipa || '';
+    document.getElementById('detailWordZh').textContent = found.zh || '';
+    document.getElementById('detailWordEn').textContent = found.en || '';
+    document.getElementById('detailWordSentence').textContent = found.sentence || '';
+
+    openSheet('wordDetailSheet');
+  }
+
+  function speakDetailWord() {
+    if (appState.selectedDetailWord) {
+      speakText(appState.selectedDetailWord.word, false);
+    }
+  }
+
+  function addDetailWordToMistakes() {
+    if (!appState.selectedDetailWord) return;
+    recordMistakeWord(appState.selectedDetailWord);
+    closeActiveSheet();
+  }
+
+  function practiceSingleWordFromDetail() {
+    if (!appState.selectedDetailWord) return;
+    const wordObj = appState.selectedDetailWord;
+    closeActiveSheet();
+    appState.practiceMode = 'single';
+    document.getElementById('navModeLabel').textContent = '單字特訓';
+    document.getElementById('navBackBtn').classList.remove('hidden');
+    switchTab('practice');
+    loadNextQuestion(wordObj);
+  }
+
+  function exitDrillToBank() {
+    document.getElementById('navBackBtn').classList.add('hidden');
+    selectPracticeMode('dse');
+    switchTab('bank');
+  }
+
+  // ===========================================================================
+  // 8. MISTAKES NOTEBOOK & SWIPE-TO-DELETE
+  // ===========================================================================
+  function recordMistakeWord(wordObj) {
+    if (!wordObj || !wordObj.word) return;
+    const exists = appState.mistakes.some(m => m.word.toLowerCase() === wordObj.word.toLowerCase());
+    if (!exists) {
+      appState.mistakes.unshift({
+        word: wordObj.word,
+        ipa: wordObj.ipa || '',
+        pos: wordObj.pos || '',
+        zh: wordObj.zh || '重點重溫詞彙',
+        en: wordObj.en || '',
+        sentence: wordObj.sentence || ''
+      });
+      persistMistakes();
+    }
+  }
+
+  function removeMistakeWord(wordStr) {
+    appState.mistakes = appState.mistakes.filter(m => m.word.toLowerCase() !== wordStr.toLowerCase());
+    persistMistakes();
+  }
+
+  function updateMistakesUI() {
+    const count = appState.mistakes.length;
+    document.getElementById('mistakesCountBadge').textContent = `${count} 字`;
+    document.getElementById('sheetMistakeSub').textContent = `集中重練曾串錯嘅單字（現有 ${count} 字）`;
+
+    const tabBadge = document.getElementById('tabMistakesBadge');
+    if (count > 0) {
+      tabBadge.textContent = count > 99 ? '99+' : count;
+      tabBadge.classList.remove('hidden');
+      document.getElementById('mistakesActionBox').classList.remove('hidden');
+      document.getElementById('mistakesListContainer').classList.remove('hidden');
+      document.getElementById('mistakesEmptyState').classList.add('hidden');
+    } else {
+      tabBadge.classList.add('hidden');
+      document.getElementById('mistakesActionBox').classList.add('hidden');
+      document.getElementById('mistakesListContainer').classList.add('hidden');
+      document.getElementById('mistakesEmptyState').classList.remove('hidden');
+    }
+
+    const listEl = document.getElementById('mistakesList');
+    listEl.innerHTML = appState.mistakes.map((item) => `
+      <div class="swipe-wrapper">
+        <button class="swipe-delete-action" onclick="removeMistakeWord('${escapeHtml(item.word)}')">刪除</button>
+        <div class="grouped-row swipe-content" ontouchstart="handleSwipeStart(event, this)" ontouchmove="handleSwipeMove(event, this)" ontouchend="handleSwipeEnd(event, this)">
+          <div style="flex:1; min-width:0;" onclick="openWordDetail('${escapeHtml(item.word)}')">
+            <div style="font:var(--type-headline); font-family:var(--font-mono);">${escapeHtml(item.word)}</div>
+            <div style="font:var(--type-subheadline); color:var(--secondary-label); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.zh)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn-glass glass-interactive" style="min-height:34px; width:34px; padding:0;" onclick="speakText('${escapeHtml(item.word)}', false)">🔊</button>
+            <button class="btn-plain" style="min-height:34px; padding:0 8px; color:var(--system-red); font-size:13px;" onclick="removeMistakeWord('${escapeHtml(item.word)}')">移除</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Touch Swipe-to-Delete Handlers
+  let swipeStartX = 0;
+  function handleSwipeStart(e, el) {
+    swipeStartX = e.touches[0].clientX;
+  }
+  function handleSwipeMove(e, el) {
+    const deltaX = e.touches[0].clientX - swipeStartX;
+    if (deltaX < 0 && deltaX > -96) {
+      el.style.transform = `translateX(${deltaX}px)`;
+    }
+  }
+  function handleSwipeEnd(e, el) {
+    const deltaX = e.changedTouches[0].clientX - swipeStartX;
+    el.style.transform = deltaX < -44 ? 'translateX(-84px)' : 'translateX(0)';
+  }
+
+  function startMistakeDrill() {
+    if (appState.mistakes.length === 0) return;
+    selectPracticeMode('mistakes');
+    switchTab('practice');
+  }
+
+  // ===========================================================================
+  // 9. CUSTOM DICTATION LIST & SETTINGS
+  // ===========================================================================
+  function parseCustomLines(rawText) {
+    return rawText
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const match = line.match(/^([a-zA-Z\s'-]+?)(?:\s*[-–:,，\t]\s*(.+))?$/);
+        if (!match || !match[1].trim()) return null;
+        return {
+          word: match[1].trim(),
+          ipa: '',
+          pos: 'custom',
+          zh: match[2] ? match[2].trim() : '自訂默書詞彙',
+          en: 'Custom school dictation list item.',
+          sentence: ''
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function saveCustomListFromTextarea() {
+    const raw = document.getElementById('customListTextarea').value;
+    appState.customWords = parseCustomLines(raw);
+    try {
+      localStorage.setItem(STORAGE_KEYS.CUSTOM, raw);
+    } catch (e) {}
+    updateCustomCountUI();
+  }
+
+  function updateCustomCountUI() {
+    const count = appState.customWords.length;
+    document.getElementById('customParsedCount').textContent = `已識別 ${count} 個生字`;
+    document.getElementById('sheetCustomSub').textContent = count > 0
+      ? `練習你匯入嘅學校默書表（共 ${count} 字）`
+      : '尚未匯入自訂默書表（請先於「自訂」分頁輸入）';
+    document.getElementById('btnStartCustomDrill').disabled = count === 0;
+  }
+
+  function fillSampleCustomList() {
+    const sample = [
+      "accommodate - 容納；提供住宿",
+      "conscientious - 盡責的；一絲不苟的",
+      "ubiquitous - 無處不在的",
+      "entrepreneur - 企業家；創業者",
+      "sustainability - 可持續發展性",
+      "perseverance - 毅力；堅持不懈",
+      "simultaneously - 同時地",
+      "controversial - 有爭議的"
+    ].join('\n');
+    document.getElementById('customListTextarea').value = sample;
+    saveCustomListFromTextarea();
+  }
+
+  function clearCustomList() {
+    document.getElementById('customListTextarea').value = '';
+    saveCustomListFromTextarea();
+  }
+
+  function startCustomDrill() {
+    if (appState.customWords.length === 0) return;
+    selectPracticeMode('custom');
+    switchTab('practice');
+  }
+
+  // Settings Toggles & Selectors
+  function toggleAccent() {
+    const next = appState.settings.accent === 'en-GB' ? 'en-US' : 'en-GB';
+    setAccent(next);
+    speakWord();
+  }
+
+  function changeAccentFromSelect(val) {
+    setAccent(val);
+  }
+
+  function setAccent(accent) {
+    appState.settings.accent = accent;
+    document.getElementById('pillAccent').textContent = accent === 'en-GB' ? '🇬🇧 UK 英式' : '🇺🇸 US 美式';
+    document.getElementById('settingAccentSelect').value = accent;
+    persistSettings();
+  }
+
+  function toggleSpeed() {
+    const next = appState.settings.speed === 1.0 ? 0.75 : 1.0;
+    setSpeed(next);
+    speakWord();
+  }
+
+  function changeSpeedFromSelect(val) {
+    setSpeed(parseFloat(val));
+  }
+
+  function setSpeed(speed) {
+    appState.settings.speed = speed;
+    document.getElementById('pillSpeed').textContent = `${speed}× ${speed === 1.0 ? '正常語速' : '慢速清晰'}`;
+    document.getElementById('settingSpeedSelect').value = String(speed);
+    persistSettings();
+  }
+
+  function changeVoiceEngine(uri) {
+    appState.settings.voiceURI = uri;
+    persistSettings();
+  }
+
+  function toggleSetting(key, checked) {
+    appState.settings[key] = checked;
+    persistSettings();
+  }
+
+  function applyTheme(theme) {
+    appState.settings.theme = theme;
+    document.getElementById('settingThemeSelect').value = theme;
+    const html = document.documentElement;
+    if (theme === 'dark') {
+      html.classList.add('dark');
+    } else if (theme === 'light') {
+      html.classList.remove('dark');
+    } else {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      html.classList.toggle('dark', prefersDark);
+    }
+    persistSettings();
+  }
+
+  function toggleReduceTransparency(checked) {
+    appState.settings.reduceTransparency = checked;
+    document.documentElement.classList.toggle('reduce-transparency', checked);
+    persistSettings();
+  }
+
+  function toggleHighContrast(checked) {
+    appState.settings.highContrast = checked;
+    document.documentElement.classList.toggle('high-contrast', checked);
+    persistSettings();
+  }
+
+  // ===========================================================================
+  // 10. NAVIGATION STACK, COLLAPSIBLE LARGE TITLE & SHEETS
+  // ===========================================================================
+  const TAB_TITLES = {
+    practice: '串字練習',
+    bank: 'DSE 字庫',
+    mistakes: '錯題本',
+    custom: '自訂與設定'
+  };
+
+  function switchTab(tabId) {
+    appState.activeTab = tabId;
+
+    // Update Tab Bar Items
+    document.querySelectorAll('.tab-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+
+    // Toggle Views
+    ['practice', 'bank', 'mistakes', 'custom'].forEach(id => {
+      const el = document.getElementById(`tab-${id}`);
+      el.classList.toggle('hidden', id !== tabId);
+    });
+
+    // Update Top Nav Bar Context
+    document.getElementById('navInlineTitle').textContent = TAB_TITLES[tabId];
+    document.getElementById('navModeBtn').classList.toggle('hidden', tabId !== 'practice');
+    document.getElementById('navSearchContainer').classList.toggle('hidden', tabId !== 'bank');
+
+    // Sync scroll state for collapsible nav bar
+    const activeScroller = document.getElementById(`tab-${tabId}`);
+    handleScroll(activeScroller);
+  }
+
+  function handleScroll(scrollerEl) {
+    if (!scrollerEl) return;
+    const navBar = document.getElementById('topNavBar');
+    if (scrollerEl.scrollTop > 22) {
+      navBar.classList.remove('at-top');
+      navBar.classList.add('scrolled');
+    } else {
+      navBar.classList.remove('scrolled');
+      navBar.classList.add('at-top');
+    }
+  }
+
+  function selectPracticeMode(mode) {
+    if (mode === 'mistakes' && appState.mistakes.length === 0) {
+      closeActiveSheet();
+      switchTab('mistakes');
+      return;
+    }
+    if (mode === 'custom' && appState.customWords.length === 0) {
+      closeActiveSheet();
+      switchTab('custom');
+      return;
+    }
+
+    appState.practiceMode = mode;
+    document.getElementById('navBackBtn').classList.add('hidden');
+
+    const modeMeta = {
+      dse: { pill: 'DSE 無限題庫', sub: 'HKDSE LV4–5** 無限連刷' },
+      online: { pill: '🌐 線上詞典無限', sub: '實時連線詞典無限抽字' },
+      mistakes: { pill: '錯題重點重溫', sub: `錯題本特訓（共 ${appState.mistakes.length} 字）` },
+      custom: { pill: '自訂默書字表', sub: `學校默書自訂字庫（共 ${appState.customWords.length} 字）` }
+    };
+
+    document.getElementById('navModeLabel').textContent = modeMeta[mode].pill;
+    document.getElementById('practiceSubtitle').textContent = modeMeta[mode].sub;
+
+    ['dse', 'online', 'mistakes', 'custom'].forEach(m => {
+      const checkEl = document.getElementById(`check-mode-${m}`);
+      if (checkEl) checkEl.classList.toggle('hidden', m !== mode);
+    });
+
+    closeActiveSheet();
+    loadNextQuestion();
+  }
+
+  // Native iOS 27 Sheet Controller with Drag-to-Dismiss & Detent Toggle
+  let activeSheetId = null;
+
+  function openSheet(sheetId) {
+    closeActiveSheet();
+    activeSheetId = sheetId;
+    document.getElementById('sheetBackdrop').classList.add('open');
+    const sheet = document.getElementById(sheetId);
+    sheet.classList.remove('detent-large');
+    sheet.classList.add('open');
+  }
+
+  function closeActiveSheet() {
+    if (!activeSheetId) return;
+    document.getElementById('sheetBackdrop').classList.remove('open');
+    const sheet = document.getElementById(activeSheetId);
+    if (sheet) {
+      sheet.classList.remove('open');
+      sheet.style.transform = '';
+    }
+    activeSheetId = null;
+  }
+
+  function toggleSheetDetent(sheetId) {
+    const sheet = document.getElementById(sheetId);
+    if (!sheet) return;
+    sheet.classList.toggle('detent-large');
+  }
+
+  function initSheetDragGestures() {
+    ['modeSheetHeader', 'wordDetailHeader'].forEach(headerId => {
+      const header = document.getElementById(headerId);
+      const sheet = header.parentElement;
+      let startY = 0;
+      let currentDelta = 0;
+
+      header.addEventListener('pointerdown', (e) => {
+        startY = e.clientY;
+        currentDelta = 0;
+        sheet.style.transition = 'none';
+        header.setPointerCapture(e.pointerId);
+      });
+
+      header.addEventListener('pointermove', (e) => {
+        if (!startY) return;
+        currentDelta = e.clientY - startY;
+        if (currentDelta > 0) {
+          sheet.style.transform = `translateY(${currentDelta}px)`;
+        }
+      });
+
+      header.addEventListener('pointerup', () => {
+        sheet.style.transition = '';
+        if (currentDelta > 110) {
+          closeActiveSheet();
+        } else if (currentDelta < -60) {
+          sheet.classList.add('detent-large');
+          sheet.style.transform = '';
+        } else {
+          sheet.style.transform = '';
+        }
+        startY = 0;
+        currentDelta = 0;
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ===========================================================================
+  // 11. KEYBOARD SHORTCUTS & BOOTSTRAP
+  // ===========================================================================
+  document.addEventListener('keydown', (e) => {
+    if (activeSheetId) {
+      if (e.key === 'Escape') closeActiveSheet();
+      return;
+    }
+
+    if (appState.activeTab === 'practice') {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          speakSentence();
+        } else {
+          speakWord();
+        }
+      } else if (e.key === 'Enter' && appState.isAnswered) {
+        e.preventDefault();
+        loadNextQuestion();
+      }
+    }
+  });
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (appState.settings.theme === 'auto') applyTheme('auto');
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadPersistedState();
+    initGlassInteractiveTracking();
+    initSpeechVoices();
+    initSheetDragGestures();
+
+    // Apply persisted settings
+    setAccent(appState.settings.accent);
+    setSpeed(appState.settings.speed);
+    document.getElementById('settingAutoSpeak').checked = appState.settings.autoSpeak;
+    document.getElementById('settingSoundFx').checked = appState.settings.soundFx;
+    applyTheme(appState.settings.theme);
+    document.getElementById('settingReduceTransparency').checked = appState.settings.reduceTransparency;
+    toggleReduceTransparency(appState.settings.reduceTransparency);
+    document.getElementById('settingHighContrast').checked = appState.settings.highContrast;
+    toggleHighContrast(appState.settings.highContrast);
+
+    // Render lists & start infinite DSE queue
+    renderWordBank();
+    updateMistakesUI();
+    updateCustomCountUI();
+    refillDseQueue();
+    refillOnlineQueue();
+    loadNextQuestion();
+  });
+</script>
+</body>
+</html>
